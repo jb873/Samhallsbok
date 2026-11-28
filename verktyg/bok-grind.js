@@ -3019,6 +3019,85 @@ async function medOmkorning(fn, namn) {
   return r;
 }
 
+/* ---------- Tunna sidor som rubrikregeln har gjort tunna (Samhälle, 2026-11-28, arbetsorder) ----------
+ * Kontrolläget kallar en sida under 40 % tunn. Grinden godtar den ändå när det enda som skulle ha fyllt den är en
+ * rubrik och dess första stycke, som regeln mot en rubrik sist på sidan och regeln att aldrig dela ett stycke har
+ * tvingat till nästa sida. Undantaget är smalt: nästa sida börjar med rubriken (inte ett nytt avsnitt) och direkt efter
+ * den ett stycke, och rubriken och stycket ryms inte på den tunna sidan – prövat på sidan som eleven ser den, i
+ * sidans mått, med rubriken och stycket kopierade sist på den. Allt annat som är tunt (en sida där något annat har
+ * brutits, ett stycke utan rubrik, en figur, en lista, en ruta) är fortfarande rött. Bara en mätning: brytningen
+ * ändras inte. */
+const TUNN_RAD = /^(.*), (Chromebook i fönstret|Chromebook i helskärm|det här fönstret|mobilen \(det här fönstret\)): sida (\d+) är bara (\d+) % fylld$/;
+const RUBRIKREGEL = String.raw`async (namn, nr) => {
+  const v = ms => new Promise(r => setTimeout(r, ms)), $$ = s => [...document.querySelectorAll(s)];
+  const stang = async () => { if (!Bok.oppen) return; const s = $$('.bok-stang').find(e => e.offsetParent); if (s) s.click(); await v(500); };
+  await stang();
+  // boken: en fristående (Repetitionsbok ”Titel”: kortet med titeln) eller en text på en nivå (”Titel, Nivå” eller ”Nivå”)
+  const fri = /”(.*)”$/.exec(namn);
+  if (fri) { const kort = $$('.fordj-kort:not([aria-disabled="true"])').find(k => k.textContent.includes(fri[1])); if (!kort) return { ursakt: false, varfor: 'boken hittades inte' }; kort.click(); await v(700); }
+  else {
+    const delar = namn.split(', '), nivaNamn = delar.pop(), titel = delar.join(', ');
+    const textKnapp = () => titel ? $$('.underdel-knapp[data-oppna]').find(b => b.textContent.includes(titel)) : document.querySelector('[data-oppna]');
+    if (!textKnapp()) return { ursakt: false, varfor: 'texten hittades inte' };
+    textKnapp().click(); await v(500); await stang();
+    const nb = $$('.niva-valjare .niva-knapp').find(b => b.textContent.includes(nivaNamn));
+    if (nb) { nb.click(); await v(150); }
+    textKnapp().click(); await v(700);
+  }
+  if (!Bok.oppen) return { ursakt: false, varfor: 'boken öppnades inte' };
+  const sida = n => $$('.scen .uppslag > .sida[data-nr]').find(e => e.dataset.nr === String(n));
+  // motorns rubriker utom avsnittets början: rubrik (h2.sidtitel) och underrubrik (h3.b-rubrik)
+  const rubrik = b => b.matches('h2.sidtitel, h3.b-rubrik');
+  Bok.gaTill(nr + 1); await v(150);
+  const nasta = sida(nr + 1), barn = nasta && nasta.querySelector('.sidinnehall') ? [...nasta.querySelector('.sidinnehall').children].filter(b => !b.matches('.b-fortsatter')) : [];
+  let k = 0; while (k < barn.length && rubrik(barn[k])) k++;
+  const ut = { ursakt: false };
+  if (!nasta) ut.varfor = 'ingen sida efter';
+  else if (!k) ut.varfor = 'nästa sida börjar inte med en rubrik (' + ((barn[0] && (barn[0].tagName + '.' + barn[0].className)) || 'tom') + ')';
+  else if (!barn[k] || !barn[k].matches('p.b-text')) ut.varfor = 'rubriken följs inte av ett stycke (' + ((barn[k] && (barn[k].tagName + '.' + barn[k].className)) || 'inget') + ')';
+  else {
+    const grupp = barn.slice(0, k + 1).map(b => b.cloneNode(true)), text = grupp.map(b => b.textContent.trim().slice(0, 50));
+    Bok.gaTill(nr); await v(150);
+    const inne = sida(nr) && sida(nr).querySelector('.sidinnehall');
+    if (!inne) ut.varfor = 'sidan visas inte';
+    else {
+      const fore = inne.scrollHeight - inne.clientHeight;
+      grupp.forEach(b => { b.removeAttribute('data-post'); inne.querySelectorAll('.b-fortsatter').length ? inne.insertBefore(b, inne.querySelector('.b-fortsatter')) : inne.append(b); });
+      const over = inne.scrollHeight - inne.clientHeight;
+      grupp.forEach(b => b.remove());
+      ut.grupp = text; ut.over = over;
+      if (fore > 1) ut.varfor = 'sidan ryms inte ens utan rubriken';
+      else if (over > 1) { ut.ursakt = true; ut.varfor = 'rubriken och stycket ”' + text[k].slice(0, 30) + '…” ryms inte (+' + over + ' px)'; }
+      else ut.varfor = 'rubriken och stycket ryms på sidan (' + over + ' px)';
+    }
+  }
+  await stang();
+  return ut;
+}`;
+async function rubrikregeln(dk, lage, felkod, problem) {
+  const ut = [];
+  const rader = problem.map(p => [p, TUNN_RAD.exec(p)]).filter(([, m]) => m);
+  if (!rader.length) return ut;
+  const matt = { 'Chromebook i fönstret': { B: 1366, H: 633 }, 'Chromebook i helskärm': { B: 1366, H: 768 } };
+  const c = await chrome();
+  try {
+    await c.send('Page.enable'); await c.send('Runtime.enable');
+    await c.send('Page.addScriptToEvaluateOnNewDocument', { source: FANGA_FEL + (typeof felkod === 'string' ? felkod : (felkod && felkod.kod) || '') });
+    const url = adressTill(path.join(dk.mapp, 'index.html')) + '?kontroll' + ((felkod && felkod.adress) || '');
+    for (const [p, m] of rader) {
+      const f = matt[m[2]] || { B: lage.B, H: lage.H, mobil: lage.mobil };
+      await c.send('Emulation.setDeviceMetricsOverride', { width: f.B, height: f.H, deviceScaleFactor: 1, mobile: !!f.mobil });
+      await c.send('Page.navigate', { url: 'about:blank' }); await vanta(100);
+      await c.send('Page.navigate', { url });
+      for (let i = 0; i < 60; i++) { await vanta(150); if (await c.ev('!!(document.body && document.body.dataset.kontroll)').catch(() => false)) break; }
+      await vanta(200);
+      const r = await c.ev(`(${RUBRIKREGEL})(${JSON.stringify(m[1])}, ${+m[3]})`).catch(e => ({ ursakt: false, varfor: 'grinden: ' + e.message }));
+      ut.push(Object.assign({ problem: p, matt: `${f.B}×${f.H}` }, r));
+    }
+  } finally { await c.stang(); }
+  return ut;
+}
+
 /* ---------- En körning: ett delkapitel i ett läge ---------- */
 
 async function kor(dk, lage, felkod) {
@@ -3111,6 +3190,18 @@ async function kor(dk, lage, felkod) {
   } catch (e) {
     res.fel.push('grinden: ' + e.message);
   } finally { await c.stang(); }
+  // Tunna sidor som rubrikregeln har gjort tunna (se RUBRIKREGEL): godtas, och skrivs ut
+  res.rubrikregeln = [];
+  if (res.kontroll && res.kontroll.problem.some(p => TUNN_RAD.test(p))) {
+    try { res.rubrikregeln = await rubrikregeln(dk, lage, felkod, res.kontroll.problem); }
+    catch (e) { res.fel.push('grinden (rubrikregeln): ' + e.message); }
+    const godtagna = new Set(res.rubrikregeln.filter(x => x.ursakt).map(x => x.problem));
+    if (godtagna.size) {
+      res.kontroll.problem = res.kontroll.problem.filter(p => !godtagna.has(p));
+      const forStora = Object.values(res.kontroll.nivaer).some(x => typeof x === 'object' && Object.values(x.matt).some(m => m.for_stora.length));
+      res.kontroll.gron = !res.kontroll.problem.length && !forStora;
+    }
+  }
   const riktiga = res.kontroller.filter(x => !x.hoppat), nav = riktiga.filter(x => x.ok).length;
   res.hoppat = res.kontroller.filter(x => x.hoppat);
   res.navigering = `${nav}/${riktiga.length}`;
@@ -3591,6 +3682,8 @@ async function jamforWebben(lista) {
       if (process.argv.includes('--visa')) r.kontroller.filter(x => x.ok).forEach(x => console.log(`       ✓ ${x.namn}${x.detalj ? ' – ' + x.detalj.slice(0, 160) : ''}`));
       r.fel.forEach(f => console.log(`       JS-fel: ${f}`));
       if (r.kontroll) r.kontroll.problem.forEach(p => console.log(`       problem: ${p}`));
+      // tunna sidor som prövats mot rubrikregeln: godtagna (rubriken och stycket ryms inte där) och inte godtagna
+      (r.rubrikregeln || []).forEach(x => console.log(`       ${x.ursakt ? 'godtagen tunn sida (rubrikregeln)' : 'tunn sida, inte rubrikregeln'}: ${x.problem} [${x.matt}] – ${x.varfor}`));
       if (r.kontroll && lage === LAGEN[0]) r.kontroll.varningar.forEach(p => console.log(`       varning: ${p}`));
       // mobilen: varningarna som bara gäller mobilen (figuren på en annan sida än stycket – inga flyttar för mobilens skull)
       (r.figurVarningar || []).forEach(p => console.log(`       varning: ${p}`));
