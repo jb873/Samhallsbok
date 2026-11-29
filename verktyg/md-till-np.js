@@ -50,7 +50,8 @@
  *   kolumn-kryss med fyra kolumner (2016 B4): facit som tabell "| a) … | Riksdag |".
  * Staplad kryssruta (Joachim 2026-11-26): blocken i staplad i TEMAN (uppgift: [blockens nummer]) får staplad: true –
  * långa kolumnnamn (flera ord, en mening) står under påståendet med en kryssruta per rad. Korta, och gränsfall, sida vid sida.
- *   öppen      → 'oppen': skrivmodellen och prompten (uppgiftens text, A-kriteriet ur NP:s matris, skrivmodellen)
+ *   öppen      → 'oppen': skrivmodellen och prompten (uppgiftens text, A-kriteriet ur NP:s matris, skrivmodellen).
+ *                Svaret står i två fält över uppslaget (Joachim 2026-11-29); ettFalt i TEMAN: ett fält, som förut.
  * Uppslaget (väg 3): lucktexten och kryssuppgifterna börjar på en vänstersida; i de öppna står skrivmodellen till
  * vänster och svarsrutan överst till höger. Gränserna (E/C/A) används inte: eleven ser antal rätt, aldrig nivå. En
  * resonerande uppgift (typen innehåller "resonerande") får skrivmodellens Redogöra och Resonera, de andra Redogöra. */
@@ -77,7 +78,9 @@ const TEMAN = {
   // staplad: de kolumn-kryss-block (uppgift: [blockens nummer, från 1]) som har långa kolumnnamn och står staplade, med
   // en kryssruta per rad (Joachim 2026-11-26): NP 1 (A13, demokrati/diktatur/varken) och NP 3:s första block
   // (Vanligare i en demokrati/diktatur). Allt annat står sida vid sida.
-  'styrelseskick': { prefix: 'sam-np-sty', uppgifter: 8, aExempel: 4, nycklar: {}, bestamd: {}, bilder: {}, staplad: { 1: [1], 3: [1] } },
+  // ettFalt: de öppna uppgifter vars svar börjar på en högersida (texten längre än en sida) och har ett fält, som förut,
+  // inte två över uppslaget (Joachim 2026-11-29): NP 8 här, NP 9 och 10 i Media
+  'styrelseskick': { prefix: 'sam-np-sty', uppgifter: 8, aExempel: 4, nycklar: {}, bestamd: {}, bilder: {}, staplad: { 1: [1], 3: [1] }, ettFalt: [8] },
   'lag-och-ratt': { prefix: 'sam-np-lag', uppgifter: 5, aExempel: 2, nycklar: {},
     // BÖJNINGSLISTAN ÄR LÅST: Joachim bekräftade den 2026-11-25. Ändra den bara på hans beslut.
     bestamd: { 'gripen': [], 'åklagare': ['åklagaren'], 'anhållen': [], 'försvarsadvokat': ['försvarsadvokaten'],
@@ -90,7 +93,7 @@ const TEMAN = {
     bilder: {} },
   // Media (arbetsorder 2026-11-25): ingen lucktext, alltså ingen böjningslista. Alla bilder utelämnas (dekor eller ©):
   // de fyra fotona i uppgift 1 och nyhetsstudion i uppgift 6.
-  'media': { prefix: 'sam-np-med', uppgifter: 14, aExempel: 8, nycklar: {}, bestamd: {}, bilder: {},
+  'media': { prefix: 'sam-np-med', uppgifter: 14, aExempel: 8, nycklar: {}, bestamd: {}, bilder: {}, ettFalt: [9, 10],
     // Notiser efter uppgiften (en ruta, som "Tips i provet"), där provet är äldre än det som gäller i dag. Facit följer
     // provet. Joachims text 2026-11-25.
     notiser: { 1: { rubrik: 'Obs:', text: 'Sedan 2019 betalas public service med en avgift via skatten, inte med licens. Presstöd heter numera mediestöd. Facit följer provet från 2018.' } } },
@@ -398,6 +401,8 @@ for (const u of uppgifter) {
     const kriterium = matris.length === 2 ? ren(celler(matris[1])[2]) : '';
     // skrivmodellen efter NP:s typ: en resonerande uppgift får Redogöra och Resonera, en beskrivande Redogöra
     block.push(G.oppenUppgift(id, u.nr, prompttext.join('\n\n'), kriterium, /resonerande/.test(typ) ? modell.slice(0, 2) : modell.slice(0, 1)));
+    // ett fält, inte två över uppslaget (ettFalt i TEMAN, 2026-11-29)
+    if ((T.ettFalt || []).includes(u.nr)) block[block.length - 1].ettFalt = true;
   }
   // en notis efter uppgiften (notiser i TEMAN): det som ändrats sedan provet
   if ((T.notiser || {})[u.nr]) block.push(Object.assign({ typ: 'ruta' }, T.notiser[u.nr]));

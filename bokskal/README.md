@@ -939,6 +939,18 @@ sidnummer är vänstersidor (innehållsförteckningen är sida 1).
   på en vänstersida står svarsrutan på högersidan bredvid den. Efter svarsrutan kan en utfyllnadssida bli kvar (nästa
   uppgift börjar på en vänstersida). Modellen och svarsrutan är hela block och delas aldrig. Sidan före en sida som
   börjar med modellen får vara kort.
+- **Svaret över hela uppslaget** (Joachims order 2026-11-29; Samhälles kopia, en ändring i uppgiftskomponenten, inte i
+  Fysik-deltat): svarsrutan är två fält, ett per sida i uppslaget, som tillsammans är ett svar – vänsterfältet under
+  "Ditt svar", högerfältet med markören "forts." och knappen och hjälpen under sig. Inget autoflöde: eleven skriver i
+  vänster och fortsätter i höger vid behov. *Kopiera till AI-återkoppling* fogar ihop fälten (vänster, och höger på raden
+  efter); är högerfältet tomt kopieras bara vänster. Två poster, `<id>` (vänster, det eleven redan skrivit) och
+  `<id>-forts` (höger). Med uppslag (`g-uppslag`, satt av `sattStorlek`) är fälten så höga efter sidans höjd
+  (`bok.css`: 55 % och 25 % av `--sh`) att de inte ryms på samma sida: vänsterfältet står ensamt på vänstersidan,
+  högerfältet på högersidan, och det som följer i uppgiften (en notis, upphovsraden) står under det. I boken (`.scen`)
+  växer fälten till sidans höjd (sidinnehållet en flexkolumn): brytningen mäter fältens höjd, visningen fyller sidan.
+  Den tomma högersidan med "Fortsätter på nästa sida" efter svaret försvinner. Utan uppslag (mobilen) är högerfältet
+  dolt och svaret ett fält, som förut. `ettFalt: true` ger ett fält också på uppslaget: en uppgift vars svar börjar på
+  en högersida (texten längre än en sida; Styrelseskick NP 8 och Media NP 9 och 10, Joachim 2026-11-29).
 - **Mobilen** visar en sida i taget: där är `till` en vanlig sidbrytning, och efterpasset körs inte.
 - **Sid-utjämningen är orörd:** packningen, balansen, 40 %-regeln, exempelregeln, uppslagsregeln och grupperingen
   ändras inte. Ett block med `till` står alltid efter en sidbrytning, och en sådan grupp flyttar utjämningen redan
@@ -968,7 +980,7 @@ ett långt citat, källtexter utan index och kolumnnamn som bryts på två rader
 | `flerval` | `rader: [{etikett?, text, alternativ: [2 eller fler], svar: alternativets index}]` | begreppet och under det dess alternativ med en kryssruta var, ett kryss per rad (ett klick till tar bort det), Rätta och Börja om; NP:s "kryssa för den förklaring som passar bäst" (2018 A3). Byggt i Samhälles kopia av motorn (Joachim 2026-11-25), infälls i Fysik senare |
 | `urval` | `alternativ: [...]`, `svar: [de rätta alternativens index]`, `hogst?` | "kryssa i de fyra korrekta alternativen" (2016 A10 Grundlagar): ett alternativ per rad med en kryssruta, valfritt många kryss (ett klick till tar bort krysset), Rätta och Börja om. Samhälles kopia (Joachim 2026-11-25, tema IV), infälls i Fysik senare |
 | `matchning` | `alternativ: [begreppen]`, `rader: [{etikett?, text, svar: begreppets index, exempel?: true}]` | "para ihop förklaringarna med det begrepp som passar bäst" (2018 A6): begreppen i en ruta före raderna (som lucktextens; valda begrepp tonas), och vid varje förklaring en lista att välja begreppet ur. En exempelrad står med sitt begrepp ifyllt och räknas inte. Samhälles kopia (Joachim 2026-11-25, tema IV), infälls i Fysik senare |
-| `oppen` | `skrivmodell: [{rubrik, vad?, punkter: [{text, under?: [...]}]}]`, `prompt`, `platshallare`, `hjalp?`, `till?: {skrivmodell, svar}` | skrivmodellen, svarsrutan och knappen *Kopiera till AI-återkoppling*; med `till: 'uppslag'` (Joachims layout 2026-11-25, standard): uppgiftstexten på en vänstersida och skrivmodellen direkt efter på högersidan bredvid – aldrig en tom sida emellan – och svarsrutan på ny sida, i normalfallet nästa uppslag |
+| `oppen` | `skrivmodell: [{rubrik, vad?, punkter: [{text, under?: [...]}]}]`, `prompt`, `platshallare`, `hjalp?`, `till?: {skrivmodell, svar}`, `ettFalt?` | skrivmodellen, svarsrutan och knappen *Kopiera till AI-återkoppling*; med `till: 'uppslag'` (Joachims layout 2026-11-25, standard): uppgiftstexten på en vänstersida och skrivmodellen direkt efter på högersidan bredvid – aldrig en tom sida emellan – och svarsrutan på ny sida, i normalfallet nästa uppslag. Svaret står i två fält över uppslaget (2026-11-29, se *Svaret över hela uppslaget*); `ettFalt: true` ger ett fält |
 | `bild` | `bild: {fil, bredd, hojd, beskrivning, kalla}` | uppgiftens bild (en karta, ett diagram) där den står i uppgiften, med källan under; `uppgiftsbild`, arbetsorder 2026-11-24 |
 | `citat` | `rubrik?`, `rader: [stycken]`, `kalla?` | en citerad ingång (ett påstående, en nyhetsnotis, en källtext) där den står i uppgiften, med rubriken ("Text 1", "Källa 3") över och källan under; ett stycke som är en lista (`['punkt', …]`) blir en punktlista i citatet; `uppgiftscitat`, arbetsorder 2026-11-24 (rubriken och listorna: Samhälles kopia, 2026-11-25) |
 | `tabell` | `rubrik?`, `text?: [stycken]` (eller en text), `rubriker?: [kolumnernas namn]`, `rader: [[celler]]`, `kalla?` | uppgiftens tabell (statistiken, en källa) där den står i uppgiften: rubriken ("Tabell 1", "Källa 2"), texten före ("Barn 12–16 år"), tabellen och källraden, som en enhet; `uppgiftstabell`. Samhälles kopia (Joachim 2026-11-25, Media), infälls i Fysik senare |
@@ -982,7 +994,7 @@ ett långt citat, källtexter utan index och kolumnnamn som bryts på två rader
 ```
 
 - **Id:t är nyckeln för elevens svar** – byt det aldrig. Raderna sparas som `<id>` (första raden), `<id>-r2`, `<id>-r3` …,
-  eller med radens eget `id`; den öppna uppgiftens svar som `<id>`. Svaren sparas per elev (`localStorage`), rättningen inte.
+  eller med radens eget `id`; den öppna uppgiftens svar som `<id>` (vänsterfältet) och `<id>-forts` (högerfältet). Svaren sparas per elev (`localStorage`), rättningen inte.
 - **Rätta:** ✓ eller ✗ per rad och "7 av 9 rätt." (och "2 utan svar."). Facit visas aldrig, och inte heller någon nivå.
   Facit står i data, eftersom rättningen sker i webbläsaren: det är övningar, inte prov.
 - **Kolumn-krysset** (arbetsorder 2026-11-24, godkänt av Joachim) är den enda kryss-typen: Ja/Nej, Stämmer/Stämmer inte,
@@ -1022,7 +1034,8 @@ ett långt citat, källtexter utan index och kolumnnamn som bryts på två rader
 - **Sidbrytningen:** de slutna blir en post per rad och Rätta, hållna ihop som en grupp (slag `uppgift`), som en
   punktlista: hela på en sida om de ryms, annars delade mellan två rader med minst två rader på varje sida, och Rätta
   står med den sista raden. Ett blocks text i kolumn-krysset står med blockets rader, aldrig sist på en sida. Lucktextens begrepp är en egen post före gruppen (på datorn på samma uppslag som meningarna,
-  på mobilen ibland sidan före). Den öppna blir två poster: skrivmodellen och svarsrutan.
+  på mobilen ibland sidan före). Den öppna blir tre poster: skrivmodellen och svarets två fält (med `ettFalt` två:
+  skrivmodellen och svarsrutan).
 - **Kontrolläget** säger till om en övning saknar `id`, om ett block i kolumn-krysset har färre än två kolumner
   eller en rad saknar facit bland dem, om ett citat saknar text, om en tabells rader inte har lika många celler som
   kolumnerna, om en lucka saknar facit eller facit inte står bland begreppen, om prompten saknar platshållaren, och

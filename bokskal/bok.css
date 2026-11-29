@@ -1094,6 +1094,20 @@ circle.fig-energi-fore { fill: none; stroke: var(--dampad); stroke-width: 1.4; s
 .upg-kopierat { color: #5e7a3e; font-weight: 600; }
 .upg-kopierat.fel { color: #6e2e1e; }
 .upg-ai-hjalp { margin: 0; font-size: .9em; color: var(--dampad); }
+/* Det öppna svaret över hela uppslaget (Joachims order 2026-11-29; Samhälles kopia, uppgiftskomponenten): två fält, ett
+   per sida. Med uppslag (g-uppslag, bok.js: sattStorlek) är fälten så höga efter sidans höjd att de inte ryms på samma
+   sida – vänsterfältet en sida, högerfältet med knappen nästa – och högerfältet lämnar plats för det som följer på sidan
+   (en notis, upphovsraden). I boken (.scen) växer fälten sedan till sidans höjd: brytningen mäter fältens höjd här,
+   visningen fyller sidan. Utan uppslag (mobilen) är högerfältet dolt: ett fält, som förut. */
+.upg-svardel-2 { margin-top: 0; }
+.upg-forts, .upg-svardel-2 .upg-svar { display: none; }
+.g-uppslag .upg-svardel-1 .upg-svar { height: calc(var(--sh) * .55); }
+.g-uppslag .upg-svardel-2 .upg-svar { display: block; height: calc(var(--sh) * .25); }
+.g-uppslag .upg-forts { display: block; font-size: .8em; font-style: italic; color: var(--dampad); margin: 0 0 .15em; }
+.scen.g-uppslag .sidinnehall:has(> .upg-svardel) { display: flex; flex-direction: column; }
+.scen.g-uppslag .sidinnehall:has(> .upg-svardel) > * { flex-shrink: 0; }
+.scen.g-uppslag .sidinnehall > .upg-svardel { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.scen.g-uppslag .upg-svardel > .upg-svar { flex: 1 1 auto; min-height: 4em; }
 .upg-bild { margin: .5em 0 .9em; text-align: center; }
 /* (uppgiftens bild: bredden ur sidhöjden och måtten – högst 45 % av sidhöjden, som fotona; höjden följer bredden) */
 .upg-bild img { display: block; margin: 0 auto; height: auto; width: min(100%, calc(var(--sh) * .45 * var(--kvot, 1))); }

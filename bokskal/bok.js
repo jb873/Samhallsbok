@@ -350,7 +350,13 @@
    *                    begrepp ifyllt och räknas inte. Samma begrepp vid två förklaringar är fel på båda (två bokstäver vid
    *                    ett begrepp på provet). (urvalet, matchningen och kolumn-kryss med fler än tre kolumner: Joachims
    *                    beslut 2026-11-25, tema IV; byggda i Samhälles kopia av motorn, infälls i Fysik senare.)
-   *   slag 'oppen'     skrivmodell?: [{rubrik, vad?, punkter: [{text, under?: [...]}]}], prompt, platshallare, hjalp?
+   *   slag 'oppen'     skrivmodell?: [{rubrik, vad?, punkter: [{text, under?: [...]}]}], prompt, platshallare, hjalp?, ettFalt?
+   *                    Svaret står över hela uppslaget (Joachims order 2026-11-29): två skrivfält, ett per sida, som
+   *                    tillsammans är ett svar. Vänsterfältet under "Ditt svar", högerfältet med markören "forts." och
+   *                    knappen och hjälpen under sig; båda fyller sin sida. "Kopiera till AI-återkoppling" fogar ihop
+   *                    fälten (är högerfältet tomt bara vänster). Utan uppslag (mobilen) ett fält, som förut. ettFalt:
+   *                    true ger ett fält också på uppslaget – en uppgift vars svar börjar på en högersida (texten längre än
+   *                    en sida). (Byggt i Samhälles kopia av motorn, en ändring i uppgiftskomponenten.)
    *   slag 'citat'     rubrik?, rader: [stycken], kalla?   en citerad ingång (ett påstående, en nyhetsnotis, en källtext), där
    *                    den står i uppgiften. Ett stycke som är en lista ([punkter]) blir en punktlista i citatet. Rubriken
    *                    ("Text 1", "Källa 3") står med det första stycket och källraden med det sista. Ett citat som är högre
@@ -554,13 +560,23 @@
     h('img', { src: d.bild.fil, width: d.bild.bredd, height: d.bild.hojd, alt: d.bild.beskrivning, decoding: 'async',
       onerror: () => anmal(`uppgiftens bild ”${d.bild.fil}” finns inte`) }),
     d.bild.kalla && h('figcaption', { class: 'upg-bild-kalla', html: inline(d.bild.kalla) }));
+  // Hela svaret ur de två fälten (svaret över uppslaget): vänster, och höger på raden efter om det inte är tomt
+  const helaSvaret = f => {
+    const v1 = f[1] ? f[1].value : '', v2 = f[2] ? f[2].value : '';
+    if (!v2.trim()) return v1;
+    return v1.trim() ? v1.replace(/\s+$/, '') + '\n' + v2.replace(/^\s+/, '') : v2;
+  };
   blocktyper.uppgiftssvar = (d, ctx) => {
+    const del = d.svarsdel || 0;
     const fid = 'upg-svar-' + ctx.blockId, svar = h('textarea', { class: 'upg-svar', id: fid, rows: '7', spellcheck: 'true' });
     svar.value = ctx.hamta('svar', '') || '';
     svar.addEventListener('input', () => ctx.spara('svar', svar.value));
+    if (d.falt) d.falt[del] = svar;
+    // vänsterfältet (svaret över uppslaget): rubriken och fältet
+    if (del === 1) return h('div', { class: 'upg-ai upg-svardel upg-svardel-1' }, h('label', { class: 'upg-ai-etikett', for: fid }, 'Ditt svar'), svar);
     const kvitto = h('span', { class: 'upg-kopierat', 'aria-live': 'polite' }), knapp = h('button', { type: 'button', class: 'upg-kopiera' }, 'Kopiera till AI-återkoppling');
     knapp.addEventListener('click', async () => {
-      const text = uppgiftRattning.text(d.prompt, d.platshallare, svar.value);
+      const text = uppgiftRattning.text(d.prompt, d.platshallare, del === 2 ? helaSvaret(d.falt) : svar.value);
       let ok = false;
       try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
         const t = h('textarea', { style: 'position:fixed;top:0;left:0;opacity:0' }); t.value = text; document.body.append(t); t.select();
@@ -570,6 +586,12 @@
       kvitto.textContent = ok ? 'Kopierat ✓' : 'Det gick inte att kopiera.'; kvitto.classList.toggle('fel', !ok);
       setTimeout(() => { kvitto.textContent = ''; }, 2500);
     });
+    // högerfältet (svaret över uppslaget): markören, fältet, och knappen och hjälpen under (utan uppslag bara knappen och hjälpen)
+    if (del === 2) {
+      svar.setAttribute('aria-label', 'Ditt svar, fortsättning');
+      return h('div', { class: 'upg-ai upg-svardel upg-svardel-2' }, h('label', { class: 'upg-forts', for: fid, 'aria-hidden': 'true' }, 'forts.'), svar,
+        h('div', { class: 'upg-ai-rad' }, knapp, kvitto), d.hjalp && h('p', { class: 'upg-ai-hjalp', html: inline(d.hjalp) }));
+    }
     return h('div', { class: 'upg-ai' }, h('label', { class: 'upg-ai-etikett', for: fid }, 'Ditt svar'), svar,
       h('div', { class: 'upg-ai-rad' }, knapp, kvitto), d.hjalp && h('p', { class: 'upg-ai-hjalp', html: inline(d.hjalp) }));
   };
@@ -730,7 +752,15 @@
             poster.push(post({ typ: 'uppgiftsmodell', delar: b.skrivmodell, uppgift: b }, `${pid}-modell`));
           }
           bryt(till.svar, 'svar');
-          poster.push(post(Object.assign({}, b, { typ: 'uppgiftssvar', uppgift: b }), pid));
+          // Svaret över uppslaget (2026-11-29): två poster, vänsterfältet (blockets id – det eleven redan skrivit) och
+          // högerfältet med knappen (…-forts). Fälten är så höga (bok.css, efter sidans höjd) att de inte ryms på samma
+          // sida, så högerfältet står alltid på sidan efter; utan uppslag är högerfältet dolt och båda står ihop, som förut.
+          if (b.ettFalt) poster.push(post(Object.assign({}, b, { typ: 'uppgiftssvar', uppgift: b }), pid));
+          else {
+            const falt = {};
+            poster.push(post(Object.assign({}, b, { typ: 'uppgiftssvar', uppgift: b, svarsdel: 1, falt }), pid));
+            poster.push(post(Object.assign({}, b, { typ: 'uppgiftssvar', uppgift: b, svarsdel: 2, falt, id: `${b.id || pid}-forts` }), `${pid}-forts`));
+          }
         } else if (b.typ === 'punkter' && Array.isArray(b.punkter) && b.punkter.length > 1) {
           // En punktlista (arbetsorder 16, 2026-11-11): en post per punkt, hållna ihop som en grupp – listan står hel på
           // en sida om den ryms, och delas bara mellan två punkter om den är högre än sidan (IV C: Sammanfattningens
@@ -1007,6 +1037,7 @@
     return { sb, sh, fs, uppslag: upp };
   }
   function sattStorlek(el, g) {
+    el.classList.toggle('g-uppslag', !!g.uppslag);     // (bok.css: det öppna svaret över uppslaget, 2026-11-29)
     el.style.setProperty('--sb', g.sb.toFixed(1) + 'px');
     el.style.setProperty('--sh', g.sh.toFixed(1) + 'px');
     el.style.setProperty('--fs', g.fs.toFixed(2) + 'px');
@@ -2383,6 +2414,7 @@
         }
         if (U.slag === 'oppen' && !(typeof U.prompt === 'string' && U.platshallare && U.prompt.includes(U.platshallare)))
           ut.problem.push(`${namn}: prompten saknar platshållaren (platshallare), där elevens svar ska stå`);
+        if (U.slag === 'oppen' && U.ettFalt !== undefined && U.ettFalt !== true) ut.problem.push(`${namn}: ettFalt är true eller saknas`);
       }
       if (b.typ === 'lank') [].concat(b.till || []).filter(id => !ids.includes(id))
         .forEach(id => ut.problem.push(`${kalla}: länk till okänt hjälpmedel ”${id}”`));
