@@ -8,7 +8,10 @@
  *     tema III: NP-liknande_Lag_och_ratt.md (hela filen)
  *     tema V:  NP-liknande_Media_v2.md (hela filen)
  *     tema IV: NP-liknande_Beslutsfattande.md (hela filen)
+ *     tema VII: NP-liknande_Livskunskap.md (hela filen)
+ *     tema VI: NP-liknande_Globalisering_och_ekonomi_v2.md NP-liknande_Internationellt_samarbete.md (två källor, en bok)
  *
+ *   node verktyg/md-till-uppgifter.js "<källa 1>.md" "<källa 2>.md" samhalls-och-privatekonomi
  * Ur Joachims material läses bara de NP-liknande uppgifterna (elevdelen och bedömningsanvisningen): Del B i det samlade
  * materialet, eller hela filen när den bara har uppgifterna. Skrivmodellen är kallor/ovningar/skrivmodell.md. A-exemplen
  * läses aldrig in i boken: de stannar i källmaterialet (Joachims beslut 2026-11-23), och verktyget stoppar om en rad ur
@@ -20,7 +23,8 @@
  * aldrig in (eleven ser aldrig nivå eller belägg, som i Nationella prov-boken; arbetsorder 2026-11-26).
  *   Ja/Nej och Stämmer/Stämmer inte → slag 'kryss' (kolumn-kryss; facit: kolumnens index)
  *   lucktext                         → slag 'lucktext' (godkända svar: facit och dess bestämda form, BESTAMD nedan)
- *   flerval ("a) Begrepp" med alternativen som punkter) → slag 'flerval' (facit "- a) <alternativet>")
+ *   flerval ("a) Begrepp" med alternativen som punkter) → slag 'flerval' (facit "- a) <alternativet>"); också
+ *                                      "**a)** …" och "**1.** …" med "- ☐ <alternativet>" (Livskunskap, 2026-11-29)
  *   källtext (> …, utom "Försök att") och tabell utan ☐ → uppgiftens citat och tabell (slag 'citat', 'tabell'; Media,
  *                                      2026-11-25), se lasStimulus i uppgifter-gemensamt.js
  *   öppen                            → slag 'oppen': skrivmodellen och prompten (kallor/ovningar/ai-mall.txt,
@@ -30,7 +34,10 @@
 const fs = require('fs'), path = require('path');
 const G = require('./uppgifter-gemensamt.js');
 const { ROT, kolla, stil, ren, celler, tabellrader } = G;
-const [KALLA, TEMA = 'individ-migration-minoriteter'] = process.argv.slice(2);
+// Källfilerna först, temat sist (VI, 2026-11-29: två källor till en bok, numrerade i följd: 1–6 ur den första, 7–12 ur
+// den andra). Utan tema: tema I.
+const ARG = process.argv.slice(2);
+const TEMA = ARG.length > 1 ? ARG.pop() : 'individ-migration-minoriteter', KALLOR = ARG;
 
 /* Per tema: uppgifternas id-prefix (elevens svar sparas på dem – byt aldrig), facit för Ja/Nej som nyckelord (varje
  * nyckelord ska träffa precis en rad, och antalet ska vara facitets), godkända bestämda former i lucktexten och antalet
@@ -70,19 +77,31 @@ const TEMAN = {
     // Böjningslistan till uppgift 2: Joachims lista i arbetsordern 2026-11-26. Ändra den bara på hans beslut.
     bestamd: { 'parlamentarism': ['parlamentarismen'], 'fyraprocentsspärren': ['spärren'], 'politisk vilde': ['en politisk vilde', 'politiska vilden'],
       'misstroendeförklaring': ['misstroendeförklaringen'], 'JO': ['Justitieombudsmannen'], 'ministerstyre': ['ministerstyret'],
-      'subsidiaritetsprincipen': ['subsidiaritetsprincip'], 'förordning': ['förordningen'] } }
+      'subsidiaritetsprincipen': ['subsidiaritetsprincip'], 'förordning': ['förordningen'] } },
+  // Livskunskap (arbetsorder 2026-11-29): 1–3 flerval (fem, fem och fyra alternativ; uppgift 3 numrerad 1–8), 4–6 öppna,
+  // skrivmodellen som i ordern. Ingen lucktext (ingen böjningslista), inga notiser, inga bilder.
+  'livskunskap': { prefix: 'sam-liv', uppgifter: 6, aExempel: 3, nycklar: {}, bestamd: {},
+    modell: { 4: 'Redogöra', 5: 'Resonera', 6: 'Resonera' } },
+  // VI Ekonomi och omvärld (arbetsorder 2026-11-29): en bok ur två källor, Globalisering och ekonomi (1–6) och
+  // Internationellt samarbete (7–12). Flerval 1, 2, 7, 8 (fem alternativ), 3 och 9 (fyra, "mest trolig konsekvens"),
+  // öppna 4–6 och 10–12 med skrivmodellen ur ordern (12 saknar "Resonera" i texten). Inga notiser, inga bilder.
+  'samhalls-och-privatekonomi': { prefix: 'sam-eko', uppgifter: 12, aExempel: 6, nycklar: {}, bestamd: {},
+    modell: { 4: 'Redogöra', 5: 'Redogöra', 6: 'Resonera', 10: 'Redogöra', 11: 'Resonera', 12: 'Resonera' } }
 };
 const T = TEMAN[TEMA];
-if (!KALLA || !T) { console.error('Ange källfilen och ett tema som finns i TEMAN.'); process.exit(1); }
+if (!KALLOR.length || !T) { console.error('Ange källfilen (eller källfilerna) och ett tema som finns i TEMAN.'); process.exit(1); }
 const UT = path.join(ROT, 'infor-slutprovet', TEMA, 'innehall', 'ovningar.js');
 
-const md = fs.readFileSync(KALLA, 'utf8').replace(/\r\n/g, '\n');
-const delB = md.includes('\n# Del B') ? G.delAv(md, '\n# Del B', '\n# Del C') : md;
+const delarB = KALLOR.map(k => { const md = fs.readFileSync(k, 'utf8').replace(/\r\n/g, '\n'); return md.includes('\n# Del B') ? G.delAv(md, '\n# Del B', '\n# Del C') : md; });
 const modell = G.lasModell(G.SKRIVMODELL);
 
-const bitar = delB.split(/\n## Uppgift (\d+) – (.+)\n/).slice(1);
 const uppgifter = [];
-for (let i = 0; i < bitar.length; i += 3) uppgifter.push({ nr: +bitar[i], titel: bitar[i + 1].trim(), kropp: bitar[i + 2] });
+delarB.forEach((delB, k) => {
+  const bitar = delB.split(/\n## Uppgift (\d+) – (.+)\n/).slice(1), forut = uppgifter.length;
+  // (förlagan i hakparentes efter titeln, "[förlaga 2018 B10]" i Livskunskap, är Joachims anteckning, inte elevtext)
+  for (let i = 0; i < bitar.length; i += 3) uppgifter.push({ nr: forut + +bitar[i], titel: bitar[i + 1].replace(/\s*\[förlaga [^\]]*\]$/, '').trim(), kropp: bitar[i + 2] });
+  kolla(uppgifter.slice(forut).every((u, j) => u.nr === forut + j + 1), `${KALLOR[k]}: uppgifterna är inte numrerade 1, 2, 3 …`);
+});
 kolla(uppgifter.length === T.uppgifter, `väntade ${T.uppgifter} uppgifter, fick ${uppgifter.length}`);
 
 const avsnitt = [];
@@ -112,7 +131,8 @@ for (const u of uppgifter) {
     const s = stycken[i], stim = G.lasStimulus(stycken, i, id, raknare);
     // uppgiftens text till prompten (de öppna): som den står, utan raden om belägg
     if (!/^\*Uppgiften ger möjlighet/.test(s) && !stim) prompttext.push(/^>/.test(s)
-      ? s.split('\n').map(x => ren(x.replace(/^>\s?/, ''))).join('\n') : ren(s.split('\n').join(' ')));
+      ? s.split('\n').map(x => ren(x.replace(/^>\s?/, ''))).join('\n')
+      : s.split('\n').length > 1 && s.split('\n').every(r => /^[a-z]\) /.test(r)) ? s.split('\n').map(ren).join('\n') : ren(s.split('\n').join(' ')));
     if (stim) {                                           // källtext eller tabell: uppgiftens citat eller tabell
       block.push(stim.block);
       prompttext.push(stim.prompt);
@@ -123,6 +143,8 @@ for (const u of uppgifter) {
       kolla(/^\*\*Försök att:\*\*$/.test(r[0]), `uppgift ${u.nr}: oväntad ruta ”${r[0]}”`);
       block.push({ typ: 'ruta', rubrik: 'Försök att:', punkter: r.slice(1).map(x => stil(x.replace(/^- /, ''))).filter(Boolean) });
     } else if (/^Begrepp: /.test(s)) ordbank = s.replace(/^Begrepp: /, '').split(',').map(x => x.trim());
+    // deluppgifterna a), b) … i en öppen uppgift står rad för rad (VI, 2026-11-29), annars ett stycke
+    else if (s.split('\n').length > 1 && s.split('\n').every(r => /^[a-z]\) /.test(r))) block.push({ typ: 'rader', rader: s.split('\n').map(stil) });
     else if (!/^\d+\. .*______/.test(s)) block.push({ typ: 'text', text: s.split('\n').map(stil).join(' ') });
   }
 
@@ -187,7 +209,7 @@ const bok = G.skrivBok(UT, `/* GENERERAD av verktyg/md-till-uppgifter.js ur Joac
  * filen för hand. Övningsboken till temat: övningarna ({typ: 'uppgift'}) beskrivs i bokskal/README.md (Övningar).
  * Facit står här (rättningen sker i webbläsaren; det är övningar, inte prov) men ritas aldrig. A-exemplen står inte här. */`, avsnitt);
 G.citatSparr(uppgifter.map(u => u.kropp.split('\n### Bedömningsanvisning\n')[1] || ''), bok.json);
-G.aExempelSparr([...delB.matchAll(/\*\*A-exempel[^\n]*\n([\s\S]*?)\n\n\*Kommentar/g)].map(m => m[1]), bok.json, T.aExempel);
+G.aExempelSparr([...delarB.join('\n').matchAll(/\*\*A-exempel[^\n]*\n([\s\S]*?)\n\n\*Kommentar/g)].map(m => m[1]), bok.json, T.aExempel);
 G.stoppaVidFel();
 bok.skriv();
 console.log(`${path.relative(ROT, UT)}: ${avsnitt.length} uppgifter`);

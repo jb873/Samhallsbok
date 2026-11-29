@@ -3026,7 +3026,11 @@ async function medOmkorning(fn, namn) {
  * den ett stycke, och rubriken och stycket ryms inte på den tunna sidan – prövat på sidan som eleven ser den, i
  * sidans mått, med rubriken och stycket kopierade sist på den. Allt annat som är tunt (en sida där något annat har
  * brutits, ett stycke utan rubrik, en figur, en lista, en ruta) är fortfarande rött. Bara en mätning: brytningen
- * ändras inte. */
+ * ändras inte.
+ *   Samma prov (Code 2026-11-29, VI NP 11, preliminärt tills Joachim bekräftat): en sida som är tunn för att nästa sida
+ * börjar med en uppgifts källtext, tabell eller bild som motorn inte delar (ett citat delas bara mellan sina stycken,
+ * minst två på varje sida), och det minsta som fick flytta ryms inte på den tunna sidan. Utskriften säger "godtagen tunn
+ * sida (odelbar källtext)". */
 const TUNN_RAD = /^(.*), (Chromebook i fönstret|Chromebook i helskärm|det här fönstret|mobilen \(det här fönstret\)): sida (\d+) är bara (\d+) % fylld$/;
 const RUBRIKREGEL = String.raw`async (namn, nr) => {
   const v = ms => new Promise(r => setTimeout(r, ms)), $$ = s => [...document.querySelectorAll(s)];
@@ -3052,7 +3056,36 @@ const RUBRIKREGEL = String.raw`async (namn, nr) => {
   const nasta = sida(nr + 1), barn = nasta && nasta.querySelector('.sidinnehall') ? [...nasta.querySelector('.sidinnehall').children].filter(b => !b.matches('.b-fortsatter')) : [];
   let k = 0; while (k < barn.length && rubrik(barn[k])) k++;
   const ut = { ursakt: false };
+  // (Samhälle 2026-11-29, VI NP 11: nästa sida börjar med en uppgifts källtext, tabell eller bild, som motorn inte delar –
+  // ett citat delas bara mellan sina stycken med minst två på varje sida. Prövas som rubriken: det minsta som fick flytta
+  // – hela citatet om det har färre än fyra stycken, annars de två första; tabellen och bilden hela – ryms inte på den
+  // tunna sidan.)
+  const citat = [];
+  for (let j = 0; j < barn.length && barn[j].matches('blockquote.upg-citat:not(.uc-fortsatt), .upg-citat-ram, blockquote.upg-citat.uc-fortsatt'); j++) {
+    if (!j && barn[j].matches('.uc-fortsatt')) break;
+    citat.push(barn[j]);
+    if (!(barn[j].matches('.uc-mer') || barn[j].querySelector('.uc-mer'))) break;
+  }
+  const helt = citat.length && !(citat[citat.length - 1].matches('.uc-mer') || citat[citat.length - 1].querySelector('.uc-mer'));
+  const odelbar = !k && barn[0] && (barn[0].matches('.upg-tabell, .upg-bild') ? [barn[0]] : citat.length ? (helt && citat.length < 4 ? citat : citat.slice(0, 2)) : null);
   if (!nasta) ut.varfor = 'ingen sida efter';
+  else if (odelbar) {
+    const grupp = odelbar.map(b => b.cloneNode(true));
+    Bok.gaTill(nr); await v(150);
+    const inne = sida(nr) && sida(nr).querySelector('.sidinnehall');
+    ut.regel = 'odelbar källtext';
+    if (!inne) ut.varfor = 'sidan visas inte';
+    else {
+      const fore = inne.scrollHeight - inne.clientHeight;
+      grupp.forEach(b => { b.removeAttribute('data-post'); inne.querySelectorAll('.b-fortsatter').length ? inne.insertBefore(b, inne.querySelector('.b-fortsatter')) : inne.append(b); });
+      const over = inne.scrollHeight - inne.clientHeight;
+      grupp.forEach(b => b.remove());
+      ut.over = over;
+      if (fore > 1) ut.varfor = 'sidan ryms inte ens utan källtexten';
+      else if (over > 1) { ut.ursakt = true; ut.varfor = 'uppgiftens ' + (odelbar[0].matches('.upg-tabell') ? 'tabell' : odelbar[0].matches('.upg-bild') ? 'bild' : 'källtext (' + odelbar.length + ' stycken)') + ' ryms inte (+' + over + ' px)'; }
+      else ut.varfor = 'källtexten ryms på sidan (' + over + ' px)';
+    }
+  }
   else if (!k) ut.varfor = 'nästa sida börjar inte med en rubrik (' + ((barn[0] && (barn[0].tagName + '.' + barn[0].className)) || 'tom') + ')';
   else if (!barn[k] || !barn[k].matches('p.b-text')) ut.varfor = 'rubriken följs inte av ett stycke (' + ((barn[k] && (barn[k].tagName + '.' + barn[k].className)) || 'inget') + ')';
   else {
@@ -3091,7 +3124,17 @@ async function rubrikregeln(dk, lage, felkod, problem) {
       await c.send('Page.navigate', { url });
       for (let i = 0; i < 60; i++) { await vanta(150); if (await c.ev('!!(document.body && document.body.dataset.kontroll)').catch(() => false)) break; }
       await vanta(200);
-      const r = await c.ev(`(${RUBRIKREGEL})(${JSON.stringify(m[1])}, ${+m[3]})`).catch(e => ({ ursakt: false, varfor: 'grinden: ' + e.message }));
+      // (2026-11-29: i mobilen räknar kontrolläget Chromebookens sidor utan vänster- och högersidor, så sidans nummer är
+      // ett annat än i boken som prövas här. Numret tas då ur kontrolläget i Chromebookens mått: raden för samma bok och
+      // mått med samma fyllnad, om den är en enda.)
+      let nr = +m[3];
+      if (lage.mobil && matt[m[2]]) {
+        const har = JSON.parse(await c.ev('document.body.dataset.kontroll || "null"').catch(() => 'null'));
+        const lika = ((har && har.problem) || []).map(x => TUNN_RAD.exec(x)).filter(x => x && x[1] === m[1] && x[2] === m[2] && x[4] === m[4]);
+        nr = lika.length === 1 ? +lika[0][3] : 0;
+      }
+      const r = !nr ? { ursakt: false, varfor: 'sidan hittas inte i Chromebookens mått' }
+        : await c.ev(`(${RUBRIKREGEL})(${JSON.stringify(m[1])}, ${nr})`).catch(e => ({ ursakt: false, varfor: 'grinden: ' + e.message }));
       ut.push(Object.assign({ problem: p, matt: `${f.B}×${f.H}` }, r));
     }
   } finally { await c.stang(); }
@@ -3683,7 +3726,7 @@ async function jamforWebben(lista) {
       r.fel.forEach(f => console.log(`       JS-fel: ${f}`));
       if (r.kontroll) r.kontroll.problem.forEach(p => console.log(`       problem: ${p}`));
       // tunna sidor som prövats mot rubrikregeln: godtagna (rubriken och stycket ryms inte där) och inte godtagna
-      (r.rubrikregeln || []).forEach(x => console.log(`       ${x.ursakt ? 'godtagen tunn sida (rubrikregeln)' : 'tunn sida, inte rubrikregeln'}: ${x.problem} [${x.matt}] – ${x.varfor}`));
+      (r.rubrikregeln || []).forEach(x => console.log(`       ${x.ursakt ? `godtagen tunn sida (${x.regel || 'rubrikregeln'})` : 'tunn sida, inte rubrikregeln'}: ${x.problem} [${x.matt}] – ${x.varfor}`));
       if (r.kontroll && lage === LAGEN[0]) r.kontroll.varningar.forEach(p => console.log(`       varning: ${p}`));
       // mobilen: varningarna som bara gäller mobilen (figuren på en annan sida än stycket – inga flyttar för mobilens skull)
       (r.figurVarningar || []).forEach(p => console.log(`       varning: ${p}`));

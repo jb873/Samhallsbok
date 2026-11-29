@@ -114,18 +114,37 @@ function lasStimulus(stycken, i, id, raknare) {
 /* Flervalet (NP 2018 A3, Joachims beslut 2026-11-25): ett stycke "a) Begrepp" med alternativen som punkter under. Facit:
  * "- a) <alternativet>" eller "- a) Begrepp: <alternativet>" – svaret är det alternativ som facitraden är eller slutar med
  * (precis ett). Facitraderna står efter "**Facit" eller "**Rätta svar". */
-const arFlerval = s => { const r = raderAv(s); return /^[a-z]\) /.test(r[0]) && r.length > 2 && r.slice(1).every(x => /^- /.test(x)); };
+/* Livskunskap (2026-11-29): etiketten kan vara fetstilt ("**a)** En anställning … kallas…"), en siffra ("**1.** Om en
+ * person …", facit "- 1. <alternativet>") och alternativen kan ha en kryssruta ("- ☐ provanställning"); rutan förs inte
+ * in. Flervalet med alternativen på samma rad ("a) … betalas av... 15-åringen själv; EU; kommunen", NP 2018 B10, där
+ * alternativen står i spalter i provet): frågan till och med den första "..." eller "…", alternativen åtskilda av "; "
+ * (arFlervalRad, flervalRadPaRad). */
+const ETIKETT = /^(?:\*\*)?([a-z]|\d+)([).])(?:\*\*)? (.+)$/;
+const alternativ = x => x.replace(/^- (☐ )?/, '');
+const arFlerval = s => { const r = raderAv(s); return ETIKETT.test(r[0]) && r.length > 2 && r.slice(1).every(x => /^- /.test(x)); };
 function flervalRad(s) {
-  const r = raderAv(s), m = r[0].match(/^([a-z])\) (.+)$/);
-  return { etikett: `${m[1]})`, text: stil(m[2]), alternativ: r.slice(1).map(x => stil(x.replace(/^- /, ''))), nyckel: m[1], kallrader: r.slice(1).map(x => x.replace(/^- /, '')) };
+  const r = raderAv(s), m = r[0].match(ETIKETT);
+  return { etikett: m[1] + m[2], text: stil(m[3]), alternativ: r.slice(1).map(x => stil(alternativ(x))), nyckel: m[1], skilje: m[2], kallrader: r.slice(1).map(alternativ) };
+}
+// (VI, 2026-11-29: frågan kan också sluta med ":" – "a) Pil 1 står för: Avgifter/skatt; Bidrag; …", 2016 A1 – och raden
+// kan vara numrerad, "1. Om inkomstskatten sänks kan det leda till… fler jobb …; …", 2017 A8. En rad utan fråga är en
+// grupp att välja ur, "a) Disponibel inkomst; Hushållsekonomi; Nettolön; Proposition", 2016 B10: texten är tom.)
+const PA_RAD = /^(?:([a-z])\)|(\d+)\.) (.+?(?:\.\.\.|…|:)) (.+; .+)$/;
+const GRUPP = /^(?:([a-z])\)|(\d+)\.) ([^;]+(?:; [^;]+)+)$/;
+const arFlervalRad = x => PA_RAD.test(x) || GRUPP.test(x);
+function flervalRadPaRad(x) {
+  const m = x.match(PA_RAD), g = m ? null : x.match(GRUPP), r = m || g;
+  const alt = (m ? m[4] : g[3]).split('; ').map(a => a.trim()), nyckel = r[1] || r[2], skilje = r[1] ? ')' : '.';
+  return { etikett: nyckel + skilje, text: m ? stil(m[3]) : '', alternativ: alt.map(stil), nyckel, skilje, kallrader: alt };
 }
 function flervalRader(nr, fler, bedom) {
   const fi = bedom.search(/\*\*(Facit|Rätta svar)/);
   kolla(fi >= 0, `uppgift ${nr}: inget facit`);
-  const facitrader = fi >= 0 ? bedom.slice(fi).split('\n').filter(x => /^- [a-z]\) /.test(x)) : [];
+  // (numrerat facit kan stå utan "- ": "1. ökad konsumtion", 2017 A8)
+  const facitrader = fi >= 0 ? bedom.slice(fi).split('\n').filter(x => /^- ([a-z]\)|\d+\.) |^\d+\. /.test(x)).map(x => x.replace(/^- /, '')) : [];
   kolla(facitrader.length === fler.length, `uppgift ${nr}: ${fler.length} rader men ${facitrader.length} facitrader`);
   return fler.map(r => {
-    const f = facitrader.find(x => x.startsWith(`- ${r.nyckel}) `)), rest = f ? f.slice(r.nyckel.length + 4) : null;
+    const f = facitrader.find(x => x.startsWith(`${r.nyckel}${r.skilje} `)), rest = f ? f.slice(r.nyckel.length + 2) : null;
     const tr = f ? r.kallrader.map((a, i) => rest === a || f.endsWith(': ' + a) ? i : -1).filter(i => i >= 0) : [];
     kolla(tr.length === 1, `uppgift ${nr}: rad ${r.etikett} – facit träffar ${tr.length} alternativ`);
     return { etikett: r.etikett, text: r.text, alternativ: r.alternativ, svar: tr.length === 1 ? tr[0] : -1 };
@@ -156,4 +175,4 @@ const SKRIVMODELL = fs.readFileSync(path.join(ROT, 'kallor', 'ovningar', 'skrivm
 
 module.exports = { ROT, PLATSHALLARE, HJALP, MALL, SKRIVMODELL, fel, kolla, stoppaVidFel, stil, ren, celler, tabellrader, delAv,
   lasModell, modellFor, tillBok, tillPrompt, oppenUppgift, facitMedNycklar, aExempelSparr, skrivBok,
-  arTabell, arKryssTabell, arStimTabell, arCitat, lasStimulus, arFlerval, flervalRad, flervalRader, citatSparr };
+  arTabell, arKryssTabell, arStimTabell, arCitat, lasStimulus, arFlerval, flervalRad, arFlervalRad, flervalRadPaRad, flervalRader, citatSparr };

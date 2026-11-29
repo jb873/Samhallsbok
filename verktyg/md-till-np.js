@@ -9,6 +9,11 @@
  *     tema III: NP_lag_och_ratt_med_bedomning.md (hela filen)
  *     tema V:  NP_media_med_bedomning_v2.md (hela filen)
  *     tema IV: NP_beslutsfattande_med_bedomning.md (hela filen; typerna ur TEMAN, se nedan)
+ *     tema VII: NP_livskunskap_med_bedomning.md (hela filen; typerna ur TEMAN)
+ *     tema VI: NP_globalisering_och_ekonomi_med_bedomning.md NP_internationellt_samarbete_med_bedomning.md (två källor,
+ *              en bok, numrerad i följd; typerna och skrivmodellen ur TEMAN)
+ *
+ *   node verktyg/md-till-np.js "<källa 1>.md" "<källa 2>.md" samhalls-och-privatekonomi
  *
  * Ur Joachims material läses NP-uppgifterna ordagrant med NP:s facit och bedömning (Del A i det samlade materialet, eller
  * hela filen när den bara har uppgifterna). Skrivmodellen är kallor/ovningar/skrivmodell.md och AI-mallen
@@ -34,7 +39,8 @@
  *                kolumner; ett stycke utan rader mellan två block är nästa blocks text. Kolumnerna står annars i facit
  *                ("Stämmer: a, c" eller "a) Demokrati: 1, 5 · Diktatur: 2, 3" eller "1. … : direkt demokrati").
  *   flerval med alternativ → 'flerval' (2018 A3): varje stycke "a) Begrepp" med alternativen som punkter under är en
- *                rad; facit "- a) Begrepp: <alternativet>" pekar ut alternativet (Joachims beslut 2026-11-25).
+ *                rad; facit "- a) Begrepp: <alternativet>" pekar ut alternativet (Joachims beslut 2026-11-25). Också
+ *                med alternativen på samma rad, "a) … betalas av... 15-åringen själv; EU; …" (2018 B10, Livskunskap).
  *   kryss i en markdowntabell (☐, Media 2016 B8 och A8) → 'kryss', ett kolumn-kryss per tabell där tabellen står, med
  *                kolumnerna ur tabellhuvudet (kolumnerna med ☐). Facit: en tabell i bedömningen (kolumn n för den n:te
  *                tabellen, raderna i ordning) eller "- Kolumn: a, b, …". Flera tabeller i en uppgift (2016 B8, Joachims
@@ -59,7 +65,9 @@
 const fs = require('fs'), path = require('path');
 const G = require('./uppgifter-gemensamt.js');
 const { ROT, kolla, stil, ren, celler, tabellrader } = G;
-const [KALLA, TEMA = 'individ-migration-minoriteter'] = process.argv.slice(2);
+// Källfilerna först, temat sist (VI: två källor till en bok). Utan tema: tema I.
+const ARG = process.argv.slice(2);
+const TEMA = ARG.length > 1 ? ARG.pop() : 'individ-migration-minoriteter', KALLOR = ARG;
 
 /* Per tema: id-prefix (elevens svar sparas på dem – byt aldrig), antalet uppgifter och A-exempel i källan (för
  * kontrollen), facit för Ja/Nej som nyckelord där NP beskriver raderna i stället för att numrera dem, godkända bestämda
@@ -108,20 +116,70 @@ const TEMAN = {
       'votering': ['voteringen'], 'majoritet': ['majoriteten'], 'minoritet': ['minoriteten'] },
     // Joachims text 2026-11-26, med gränsen som i kapitlets sammanfattning (kallor/beslutsfattande.md: "minst hälften av
     // alla ledamöter … i det första beslutet och minst två tredjedelar i det andra"), som ordern säger
-    notiser: { 8: { rubrik: 'Obs:', text: 'Reglerna håller på att ändras. Från den 1 april 2027 krävs dessutom att minst hälften av alla ledamöter röstar ja i det första beslutet och minst två tredjedelar i det andra. Kravet på två beslut med ett riksdagsval emellan gäller fortfarande. Mer står i kapitlets sammanfattning.' } } }
+    notiser: { 8: { rubrik: 'Obs:', text: 'Reglerna håller på att ändras. Från den 1 april 2027 krävs dessutom att minst hälften av alla ledamöter röstar ja i det första beslutet och minst två tredjedelar i det andra. Kravet på två beslut med ett riksdagsval emellan gäller fortfarande. Mer står i kapitlets sammanfattning.' } } },
+  // Livskunskap (arbetsorder 2026-11-29). Typerna ur ordern: 1 kolumn-kryss, 2 flerval (fem alternativ, på samma rad i
+  // md:n), 3–8 öppna (skrivmodellen efter md:ns Typ-rad: 3, 4 och 8 resonerande, 5–7 beskrivande). Inga bilder (de tre i
+  // uppgift 2 är dekor, en licens okontrollerad). Ingen lucktext, alltså ingen böjningslista.
+  // (ettFalt: NP 8, vars svar börjar på en högersida i alla fönster – ett fält, som Styrelseskick NP 8)
+  'livskunskap': { prefix: 'sam-np-liv', uppgifter: 8, aExempel: 6, nycklar: {}, bestamd: {}, bilder: {}, ettFalt: [8],
+    typer: { 1: 'kryss', 2: 'flerval', 3: 'oppen', 4: 'oppen', 5: 'oppen', 6: 'oppen', 7: 'oppen', 8: 'oppen' },
+    // facitets namn på kolumnerna, där de inte är provets: 2017 B9 har kolumnerna "stämmer" och "stämmer inte", facit
+    // "Kan stämma: a, e, g, i"
+    facitKolumn: { 1: { 'Kan stämma': 'Stämmer', 'Kan inte stämma': 'Stämmer inte' } },
+    // Joachims anteckningar i elevtexten (hela stycket), som inte förs in
+    anteckningar: { 2: ['(Alternativen står i provet i spalter bredvid frågorna. Ordningen är rekonstruerad från layouten.)'] },
+    // Notisen till deluppgift c står efter uppgiften, som i Media NP 1, med "c)" först så att det syns vad den gäller
+    // (Joachim 2026-11-29: motorns flerval har ingen ruta mellan två rader, och före flervalet hamnade den ett uppslag före
+    // c). Texten är md:ns not om aktualitet ordagrant.
+    notiser: { 2: { rubrik: 'Obs:', text: 'c) Sedan 2019 finns ingen karensdag. I stället görs ett karensavdrag, som motsvarar ungefär en dags sjuklön.' } } },
+  // VI Ekonomi och omvärld (arbetsorder 2026-11-29): en bok ur två källor, NP_globalisering_och_ekonomi_med_bedomning.md
+  // (1–13) och NP_internationellt_samarbete_med_bedomning.md (14, 2018 A9). Typerna och skrivmodellen ur ordern.
+  // (ettFalt: NP 9, 10 och 14, vars svar börjar på en högersida i alla fönster – ett fält, som Media NP 9 och 10)
+  'samhalls-och-privatekonomi': { prefix: 'sam-np-eko', uppgifter: 14, aExempel: 8, nycklar: {}, ettFalt: [9, 10, 14],
+    typer: { 1: 'flerval', 2: 'flerval', 3: 'lucktext', 4: 'lucktext', 5: 'flerval', 6: 'kryss', 7: 'oppen', 8: 'oppen', 9: 'oppen',
+      10: 'oppen', 11: 'oppen', 12: 'oppen', 13: 'oppen', 14: 'oppen' },
+    modell: { 7: 'Redogöra', 8: 'Redogöra', 9: 'Resonera', 10: 'Resonera', 11: 'Resonera', 12: 'Redogöra', 13: 'Resonera', 14: 'Resonera' },
+    // BÖJNINGSLISTAN ÄR PRELIMINÄR (Code 2026-11-29, Joachim sov; bekräftas innan den låses): bestämd form, och i 2018 B7
+    // BNP utskrivet, som fotnoten förklarar det
+    bestamd: { 'arbetslöshetsersättning': ['arbetslöshetsersättningen'], 'bruttolön': ['bruttolönen'], 'barnbidrag': ['barnbidraget'],
+      'inkomstskatt': ['inkomstskatten'], 'moms': ['momsen'], 'monopol': ['monopolet'], 'bostadsbidrag': ['bostadsbidraget'],
+      'deklaration': ['deklarationen'], 'oligopol': ['oligopolet'], 'utlandsbistånd': ['utlandsbiståndet'], 'svartarbete': ['svartarbetet'],
+      'vinst': ['vinsten'], 'utbud': ['utbudet'], 'import': ['importen'], 'inflation': ['inflationen'], 'marknadsekonomi': ['marknadsekonomin'],
+      'bnp': ['bruttonationalprodukt', 'bruttonationalprodukten'], 'ränta': ['räntan'], 'högkonjunktur': ['högkonjunkturen'],
+      'disponibel inkomst': ['disponibla inkomsten', 'den disponibla inkomsten'] },
+    // Bilderna: modellen i 2016 A1 (Joachims funktionella modell, kretslopp.svg; pilarna 1–10 som i provet) och de två
+    // Gapminder-diagrammen i 2017 A7 (CC BY 4.0, 1961 överst; beskurna nedtill, där krediteringen och en bit av sidan
+    // stod). Dekorbilderna i 2018 A8 och B9 är inte med.
+    bilder: {
+      1: { fil: 'bilder/kretslopp.svg', bredd: 860, hojd: 660,
+        beskrivning: 'Modell av det ekonomiska kretsloppet med fyra aktörer: företag, bank, hushåll och offentlig sektor (stat, region, kommun). Pil 1 går från offentlig sektor till företag, pil 2 från företag till offentlig sektor, pil 3 från företag till bank, pil 4 från bank till företag, pil 5 från bank till hushåll, pil 6 från hushåll till bank, pil 7 från hushåll till offentlig sektor, pil 8 från offentlig sektor till hushåll, pil 9 från hushåll till företag och pil 10 från företag till hushåll.',
+        kalla: 'Modellen ritad efter nationella provet vt 2016, delprov A, uppgift A1' },
+      9: [{ fil: 'bilder/gap_1961.png', bredd: 867, hojd: 580,
+        beskrivning: 'Gapminder-diagram för 1961: världens länder som cirklar efter inkomst per capita (vågrätt) och förväntad livslängd (lodrätt). Färgen visar världsdel och storleken folkmängden. De flesta länder i Afrika och Asien har låg inkomst och kort förväntad livslängd, länderna i Europa och Nordamerika hög inkomst och lång livslängd.',
+        kalla: 'Fritt material från www.gapminder.org' },
+      { fil: 'bilder/gap_2011.png', bredd: 867, hojd: 540,
+        beskrivning: 'Gapminder-diagram för 2011, med samma axlar och färger. De flesta länder har flyttat uppåt och åt höger: högre inkomst och längre förväntad livslängd, framför allt i Asien och Sydamerika. Länderna längst ned till vänster ligger i Afrika.',
+        kalla: 'Fritt material från www.gapminder.org' }] },
+    // Joachims text i arbetsordern 2026-11-29, vid ingångstexten (som Media NP 1:s notis), före svarsrutan
+    notiser: { 14: { rubrik: 'Obs:', text: 'Ingångstexten är från 2016. Sverige hade länge målet att ge 1 procent av BNI i bistånd, men regeringen övergav målet 2023. Biståndsbudgeten för 2026 är 53 miljarder kronor.', vid: 'Sverige satsade 2015' } } }
 };
 const T = TEMAN[TEMA];
-if (!KALLA || !T) { console.error('Ange källfilen och ett tema som finns i TEMAN.'); process.exit(1); }
+if (!KALLOR.length || !T) { console.error('Ange källfilen (eller källfilerna) och ett tema som finns i TEMAN.'); process.exit(1); }
 const UT = path.join(ROT, 'infor-slutprovet', TEMA, 'innehall', 'nationella-prov.js');
 
-const md = fs.readFileSync(KALLA, 'utf8').replace(/\r\n/g, '\n');
+// (VI, 2026-11-29: flera källor till en bok, numrerade i följd – 1–13 ur den första, 14 ur den andra)
+const mdn = KALLOR.map(k => fs.readFileSync(k, 'utf8').replace(/\r\n/g, '\n'));
+const md = mdn[0];
 const samlat = md.includes('\n# Del A');
-const delA = samlat ? G.delAv(md, '\n# Del A', '\n# Del B') : md;
+const delarA = mdn.map(m => m.includes('\n# Del A') ? G.delAv(m, '\n# Del A', '\n# Del B') : m), delA = delarA.join('\n');
 const modell = G.lasModell(G.SKRIVMODELL);
 
-const bitar = delA.split(/\n## Uppgift (\d+) – (\d{4} [AB]\d+) – (.+)\n/).slice(1);
 const uppgifter = [];
-for (let i = 0; i < bitar.length; i += 4) uppgifter.push({ nr: +bitar[i], kod: bitar[i + 1], titel: bitar[i + 2].trim(), kropp: bitar[i + 3] });
+delarA.forEach((d, k) => {
+  const bitar = d.split(/\n## Uppgift (\d+) – (\d{4} [AB]\d+) – (.+)\n/).slice(1), forut = uppgifter.length;
+  for (let i = 0; i < bitar.length; i += 4) uppgifter.push({ nr: forut + +bitar[i], kod: bitar[i + 1], titel: bitar[i + 2].trim(), kropp: bitar[i + 3] });
+  kolla(uppgifter.slice(forut).every((u, j) => u.nr === forut + j + 1), `${KALLOR[k]}: uppgifterna är inte numrerade 1, 2, 3 …`);
+});
 kolla(uppgifter.length === T.uppgifter, `väntade ${T.uppgifter} uppgifter, fick ${uppgifter.length}`);
 
 const liten = s => s.toLowerCase();
@@ -141,8 +199,11 @@ for (const u of uppgifter) {
   kolla(typ, `uppgift ${u.nr}: ingen typ`);
   // elevtexten: efter "### Uppgift" där rubriken finns (före den står Joachims anteckningar om bilderna, Media)
   const uppgiftsdel = huvudOchElev.includes('\n### Uppgift\n') ? huvudOchElev.slice(huvudOchElev.indexOf('\n### Uppgift\n')) : huvudOchElev;
-  const elev = uppgiftsdel.split('\n').filter(r => !/^- \*\*[^*]+:\*\*/.test(r) && !/^\*\*Bilder och stimulus:\*\*/.test(r) && !/^### Uppgift\s*$/.test(r)).join('\n');
-  const stycken = elev.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  // (en stjärna som står för sig, "\*" i md:n, är en fotnotsstjärna: "18739 kronor*", "\* Källa: Skatteverket, 2016", VI)
+  const elev = uppgiftsdel.split('\n').filter(r => !/^- \*\*[^*]+:\*\*/.test(r) && !/^\*\*Bilder och stimulus:\*\*/.test(r) && !/^### Uppgift\s*$/.test(r)).join('\n').replace(/\\\*/g, '*');
+  const anteckningar = (T.anteckningar || {})[u.nr] || [];
+  anteckningar.forEach(a => kolla(elev.includes(a), `uppgift ${u.nr}: anteckningen ”${a.slice(0, 40)}…” står inte i texten`));
+  const stycken = elev.split(/\n\s*\n/).map(s => s.trim()).filter(s => s && !anteckningar.includes(s));
   const id = `${T.prefix}-u${u.nr}`, block = [{ typ: 'text', text: `Källa: ${kalla}` }];
   let slag = T.typer ? T.typer[u.nr] : /^lucktext/.test(typ) ? 'lucktext' : /^flerval/.test(typ) || /☐/.test(elev) ? 'kryss' : 'oppen';
   kolla(slag, `uppgift ${u.nr}: ingen typ i TEMAN`);
@@ -161,18 +222,25 @@ for (const u of uppgifter) {
   const delar = [], fler = [], match = [], exempelOrd = {};
   let ordbank = null, vantande = { text: [], kolumner: null }, urval = null;
   const raknare = { citat: 0, tabell: 0 }, tabellkryss = [];
+  const sedda = { lucka: false }, efter = [];          // fotnoterna efter luckorna står efter övningen
 
   for (let i = 0; i < stycken.length; i++) {
     const s = stycken[i], r = radlista(s), stim = G.lasStimulus(stycken, i, id, raknare);
     if (/^\[Bild: .*\]$/.test(s)) {                    // uppgiftens bild, där den står (eller ingenting)
-      if (T.bilder[u.nr]) block.push({ typ: 'uppgift', id: `${id}-bild`, slag: 'bild', bild: T.bilder[u.nr] });
+      // (flera bilder i följd, VI NP 9: en lista i bilder; id …-bild, …-bild2)
+      [].concat(T.bilder[u.nr] || []).forEach((b, k) => block.push({ typ: 'uppgift', id: `${id}-bild${k ? k + 1 : ''}`, slag: 'bild', bild: b }));
+    } else if (/^\* /.test(s)) {                         // en fotnot: där den står, eller efter övningen när den står efter luckorna
+      (sedda.lucka ? efter : block).push({ typ: 'text', text: s });
+      prompttext.push(s);
     } else if (/^\*Tips i provet( \([^)]*\))?:\*/.test(s)) {
       const m = s.match(/^\*Tips i provet( \([^)]*\))?:\*\s*/);
       block.push({ typ: 'ruta', rubrik: `Tips i provet${m[1] || ''}:`, text: stil(s.slice(m[0].length)) });
       prompttext.push(ren(s));
     } else if (/^Begrepp: /.test(s)) {
+      // (raderna under begreppen, "* BNP = bruttonationalprodukt" i 2018 B7, står som text där de står)
+      r.slice(1).forEach(x => block.push({ typ: 'text', text: stil(x) }));
       // matchningens exempel står märkt bland begreppen: "(A) diktatur" (2018 A6)
-      ordbank = s.replace(/^Begrepp: /, '').split(',').map(x => x.trim()).map(x => {
+      ordbank = r[0].replace(/^Begrepp: /, '').split(',').map(x => x.trim()).map(x => {
         const m = x.match(/^\(([A-Z])\) (.+)$/);
         if (m) exempelOrd[m[1]] = m[2];
         return m ? m[2] : x;
@@ -181,7 +249,7 @@ for (const u of uppgifter) {
       // lucktextens ordruta som tabell (2018 A1): begreppen rad för rad, som de läses
       ordbank = G.tabellrader(stycken[i + 1]).map(celler).flat().filter(Boolean);
       i++;
-    } else if (arLucka(s)) { /* lucktextens meningar: i övningsblocket */ }
+    } else if (arLucka(s)) { sedda.lucka = true; /* lucktextens meningar: i övningsblocket */ }
     else if (arSvarsrad(s)) { /* provets svarsrader: svarsrutan ersätter dem */ }
     else if (stim) {                                     // källtext eller tabell: uppgiftens citat eller tabell (lasStimulus)
       block.push(stim.block);
@@ -199,6 +267,8 @@ for (const u of uppgifter) {
       tabellkryss.push(upg);
     } else if (slag === 'flerval' && G.arFlerval(s)) {    // en rad i flervalet: begreppet och dess alternativ
       fler.push(G.flervalRad(s));
+    } else if (slag === 'flerval' && r.every(G.arFlervalRad)) {   // flervalet med alternativen på samma rad (2018 B10)
+      fler.push(...r.map(G.flervalRadPaRad));
     } else if (slag === 'urval' && r.every(x => /^- /.test(x))) {   // urvalets alternativ (2016 A10)
       kolla(!urval, `uppgift ${u.nr}: två listor med alternativ`);
       urval = r.map(x => stil(x.replace(/^- /, '')));
@@ -233,8 +303,8 @@ for (const u of uppgifter) {
   }
 
   // NP:s regel om alla kryss i samma kolumn, där NP anger den: i bedömningen eller i uppgiften ("sätter alla som
-  // "stämmer" eller "stämmer inte"", 2018 B5)
-  const ogiltig = /alla kryss (står )?i samma kolumn/i.test(bedom) || /sätter alla som "stämmer" eller "stämmer inte"/i.test(elev)
+  // "stämmer" eller "stämmer inte"", 2018 B5; "skriver alla uppgifter antingen som "stämmer" eller "stämmer inte"", 2017 B9)
+  const ogiltig = /alla kryss (står )?i samma kolumn/i.test(bedom) || /(sätter|skriver) alla (uppgifter )?(antingen )?som "stämmer" eller "stämmer inte"/i.test(elev)
     ? { ogiltigSammaKolumn: true } : {};
   if (slag === 'flerval') {
     // Facit: "- a) Straffmyndig: <alternativet>" – svaret är det alternativ som facitraden slutar med (precis ett)
@@ -329,6 +399,12 @@ for (const u of uppgifter) {
           if (m) m[2].split(',').map(x => x.trim()).filter(Boolean).forEach(k => { etikettFor[k] = m[1].trim(); });
         }
       }
+      // facitets kolumnnamn till provets (facitKolumn i TEMAN, Livskunskap 2017 B9)
+      const namn = (T.facitKolumn || {})[u.nr];
+      if (namn) for (const k of Object.keys(etikettFor)) {
+        kolla(namn[etikettFor[k]], `uppgift ${u.nr}: facitets kolumn ”${etikettFor[k]}” saknas i facitKolumn`);
+        etikettFor[k] = namn[etikettFor[k]] || etikettFor[k];
+      }
     }
     for (const d of delar) {
       // kolumnerna: ur "Kolumner: …", annars i den ordning de står i facit
@@ -363,7 +439,8 @@ for (const u of uppgifter) {
     for (const s of stycken.filter(arLucka)) for (const x of radlista(s)) {
       if (!(/^\d+\. .*______/.test(x) || arLuckrad(x))) { lost.push(x); continue; }
       // (ett skiljetecken direkt efter en lucka som inte är radens sista står kvar på luckans rad: "… en ______. Om …")
-      const bit = x.replace(/^\d+\. /, '').split('______');
+      // (meningens nummer eller bokstav, "1. " eller "a) " i VI, står inte kvar: motorn numrerar luckorna själv)
+      const bit = x.replace(/^\d+\. /, '').replace(/^[a-z]\) /, '').split('______');
       for (let k = 0; k < bit.length - 1; k++) {
         const tecken = k < bit.length - 2 ? (bit[k + 1].match(/^[.,;:!?]+/) || [''])[0] : '';
         if (tecken) bit[k + 1] = bit[k + 1].slice(tecken.length);
@@ -380,17 +457,23 @@ for (const u of uppgifter) {
       const m = r.match(/^(\d+)\. (.+)$/);
       if (iFacit && m) facit[+m[1] - 1] = m[2].trim();
       else if (iFacit && /^- .*\*\*/.test(r)) facit.push(...[...r.matchAll(/\*\*(.+?)\*\*/g)].map(x => x[1].trim()));
+      // (meningarna a), b) …, facit "- a) arbetslöshetsersättning": VI 2017 A4 och 2018 B7)
+      else if (iFacit && /^- [a-z]\) [^*]+$/.test(r)) facit[r.charCodeAt(2) - 97] = r.slice(5).trim();
       else if (iFacit && facit.length && r.trim()) iFacit = false;
     }
     kolla(luckor.length && luckor.length === facit.length, `uppgift ${u.nr}: ${luckor.length} luckor men ${facit.length} facit`);
     kolla(ordbank, `uppgift ${u.nr}: inga begrepp`);
     const former = ord => { kolla(T.bestamd[liten(ord)], `uppgift ${u.nr}: ingen rad i böjningslistan för ”${ord}”`); return [ord, ...(T.bestamd[liten(ord)] || [])]; };
     const utbyt = (T.utbytbara || {})[u.nr] || [];
+    // (ett begrepp med en fotnotsstjärna i rutan, "BNP*" i 2018 B7: facit "BNP" är begreppet, och rutans stavning står
+    // först bland svaren, så att motorn hittar facit i rutan)
+    const iRutan = ord => (ordbank || []).find(o => liten(o) === liten(ord) || liten(o) === liten(ord) + '*');
     const rader = luckor.map((l, k) => {
-      kolla(ordbank && ordbank.map(liten).includes(liten(facit[k])), `uppgift ${u.nr}: facit ”${facit[k]}” står inte bland begreppen`);
+      kolla(iRutan(facit[k]), `uppgift ${u.nr}: facit ”${facit[k]}” står inte bland begreppen`);
       const grupp = utbyt.find(g => g.includes(liten(facit[k])));
       if (grupp) kolla(grupp.every(o => facit.map(liten).includes(o)), `uppgift ${u.nr}: utbytbara ${grupp.join('/')} står inte alla i facit`);
-      return Object.assign({ fore: stil(l.fore), efter: stil(l.efter), svar: grupp ? [facit[k], ...grupp.filter(o => o !== liten(facit[k]))].flatMap(former) : former(facit[k]) },
+      const stjarna = iRutan(facit[k]) && /\*$/.test(iRutan(facit[k])) ? [iRutan(facit[k])] : [];
+      return Object.assign({ fore: stil(l.fore), efter: stil(l.efter), svar: stjarna.concat(grupp ? [facit[k], ...grupp.filter(o => o !== liten(facit[k]))].flatMap(former) : former(facit[k])) },
         grupp ? { olika: grupp.join('/') } : {});
     });
     block.push({ typ: 'uppgift', id, slag: 'lucktext', ordbank, rader });
@@ -399,13 +482,25 @@ for (const u of uppgifter) {
     const matris = tabellrader(bedom);
     kolla(matris.length === 2 && celler(matris[0])[2] === 'A', `uppgift ${u.nr}: hittar inte nivåmatrisen`);
     const kriterium = matris.length === 2 ? ren(celler(matris[1])[2]) : '';
-    // skrivmodellen efter NP:s typ: en resonerande uppgift får Redogöra och Resonera, en beskrivande Redogöra
-    block.push(G.oppenUppgift(id, u.nr, prompttext.join('\n\n'), kriterium, /resonerande/.test(typ) ? modell.slice(0, 2) : modell.slice(0, 1)));
+    // skrivmodellen efter NP:s typ: en resonerande uppgift får Redogöra och Resonera, en beskrivande Redogöra. Står
+    // skrivmodellen i TEMAN (modell, VI: ordens lista) gäller den, och verktyget säger till om den skiljer sig från typen.
+    const efterTyp = /resonerande/.test(typ) ? 'Resonera' : 'Redogöra', satt = (T.modell || {})[u.nr] || efterTyp;
+    if (T.modell) kolla(T.modell[u.nr], `uppgift ${u.nr}: ingen skrivmodell i TEMAN`);
+    if (satt !== efterTyp) console.log(`(uppgift ${u.nr}: skrivmodellen ${satt} ur TEMAN, typen säger ${efterTyp})`);
+    block.push(G.oppenUppgift(id, u.nr, prompttext.join('\n\n'), kriterium, satt === 'Resonera' ? modell.slice(0, 2) : modell.slice(0, 1)));
     // ett fält, inte två över uppslaget (ettFalt i TEMAN, 2026-11-29)
     if ((T.ettFalt || []).includes(u.nr)) block[block.length - 1].ettFalt = true;
   }
-  // en notis efter uppgiften (notiser i TEMAN): det som ändrats sedan provet
-  if ((T.notiser || {})[u.nr]) block.push(Object.assign({ typ: 'ruta' }, T.notiser[u.nr]));
+  // fotnoterna efter luckorna (2017 A4)
+  block.push(...efter);
+  // en notis efter uppgiften (notiser i TEMAN): det som ändrats sedan provet. Med vid: direkt efter det stycke i uppgiften
+  // som börjar så (VI NP 14: "vid ingångstexten", före svarsrutan)
+  const notis = (T.notiser || {})[u.nr];
+  if (notis && notis.vid) {
+    const k = block.findIndex(b => b.typ === 'text' ? b.text.startsWith(notis.vid) : b.typ === 'rader' && b.rader[0].startsWith(notis.vid));
+    kolla(k >= 0, `uppgift ${u.nr}: notisens stycke ”${notis.vid}” finns inte`);
+    block.splice(k + 1, 0, { typ: 'ruta', rubrik: notis.rubrik, text: notis.text });
+  } else if (notis) block.push(Object.assign({ typ: 'ruta' }, notis));
   // Uppslaget (väg 3): lucktexten och kryssuppgifterna börjar på en vänstersida (begreppen och raderna till vänster)
   avsnitt.push(Object.assign({ id: `uppgift-${u.nr}`, titel: u.titel }, slag === 'oppen' ? {} : { till: 'vanster' }, { block }));
 }
