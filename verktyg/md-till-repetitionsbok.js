@@ -14,18 +14,24 @@
 //   - punkt          en punktlista;  1. punkt  en numrerad lista
 //   **ord**          ett nyckelbegrepp: *ord* i boken (fetstil i accentfärgen, motorns enda markering)
 //   *ord*            kursiv finns inte i motorn: orden står som vanlig text
+//   [text](https://…) en webblänk (Källor för aktuella uppgifter): bara texten står i boken
+// Ett tema kan ha flera Läsa-böcker (BOCKER): då är källan kallor/<bok>.md och boken innehall/<bok>.js.
 // Text före det första ## står först i det första avsnittet.
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROT = path.resolve(__dirname, '..');
 
 const TEMAN = ['individ-migration-minoriteter', 'styrelseskick', 'lag-och-ratt', 'beslutsfattande', 'media',
-  'samhalls-och-privatekonomi'];
+  'samhalls-och-privatekonomi', 'livskunskap'];
+// Ett tema med flera Läsa-böcker (arbetsorder 2026-11-29, VI Ekonomi och omvärld): källan kallor/<bok>.md blir
+// innehall/<bok>.js på temasidan. Övriga teman har en bok: kallor/<tema>.md blir innehall/repetition.js.
+const BOCKER = { 'samhalls-och-privatekonomi': ['globalisering-och-ekonomi', 'internationellt-samarbete'] };
 
 const slugg = s => s.toLowerCase().replace(/[åä]/g, 'a').replace(/ö/g, 'o').replace(/é/g, 'e')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-// Kursiv (*ord*) blir vanlig text, fetstil (**ord**) blir motorns begrepp (*ord*)
-const inline = s => s.replace(/(?<!\*)\*(?!\*)([^*]+?)(?<!\*)\*(?!\*)/g, '$1').replace(/\*\*([^*]+?)\*\*/g, '*$1*');
+// Kursiv (*ord*) blir vanlig text, fetstil (**ord**) blir motorns begrepp (*ord*). En webblänk [text](https://…)
+// (listan "Källor för aktuella uppgifter") blir sin text: motorn har inga länkar ut ur boken.
+const inline = s => s.replace(/\[([^\][]+)\]\(https?:[^)\s]+\)/g, '$1').replace(/(?<!\*)\*(?!\*)([^*]+?)(?<!\*)\*(?!\*)/g, '$1').replace(/\*\*([^*]+?)\*\*/g, '*$1*');
 const q = s => "'" + s.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
 
 function omvandla(md) {
@@ -94,11 +100,14 @@ ${a.block.map(b => '        ' + blockText(b)).join(',\n')}
 const bara = process.argv[2];
 for (const tema of TEMAN) {
   if (bara && tema !== bara) continue;
-  const kalla = path.join(ROT, 'kallor', tema + '.md');
-  if (!fs.existsSync(kalla)) { console.log(`${tema}: ingen källa (kallor/${tema}.md) – boken lämnas som den är`); continue; }
-  const avsnitt = omvandla(fs.readFileSync(kalla, 'utf8'));
-  const ut = path.join(ROT, 'infor-slutprovet', tema, 'innehall', 'repetition.js');
-  fs.writeFileSync(ut, skriv(avsnitt, 'kallor/' + tema + '.md'));
-  const ord = avsnitt.flatMap(a => a.block.flatMap(b => b.punkter || [b.text])).join(' ').split(/\s+/).filter(Boolean).length;
-  console.log(`${tema}: ${avsnitt.length} avsnitt, ${ord} ord → ${path.relative(ROT, ut)}`);
+  for (const bok of BOCKER[tema] || [tema]) {
+    const kalla = path.join(ROT, 'kallor', bok + '.md');
+    if (!fs.existsSync(kalla)) { console.log(`${bok}: ingen källa (kallor/${bok}.md) – boken lämnas som den är`); continue; }
+    const avsnitt = omvandla(fs.readFileSync(kalla, 'utf8'));
+    const ut = path.join(ROT, 'infor-slutprovet', tema, 'innehall', (BOCKER[tema] ? bok : 'repetition') + '.js');
+    fs.mkdirSync(path.dirname(ut), { recursive: true });
+    fs.writeFileSync(ut, skriv(avsnitt, 'kallor/' + bok + '.md'));
+    const ord = avsnitt.flatMap(a => a.block.flatMap(b => b.punkter || [b.text])).join(' ').split(/\s+/).filter(Boolean).length;
+    console.log(`${bok}: ${avsnitt.length} avsnitt, ${ord} ord → ${path.relative(ROT, ut).replace(/\\/g, '/')}`);
+  }
 }

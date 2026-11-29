@@ -5,7 +5,7 @@
 
 **Senast uppdaterad:** 2026-11-22
 **Plattformsversion:** Alphaskolans lärplattform v0.3 (Lager 1) + Lager 2-3-utökning v0.1
-**Bok-status:** 2026-11-24: motorn är Fysikbok 5a53cf6, med repetitionsboken, övningarna (blocktypen `uppgift`, med uppgiftens bild), och vänster- och högersidor (efterpasset, väg 3). Alla fem temana med text (I–V) har en Öva-bok och en Nationella prov-bok bredvid repetitionsboken (III och V sedan 2026-11-25, IV sedan 2026-11-26). Fem av sex repetitionsböcker i *Inför slutprovet* är byggda: I Individ, migration och minoriteter, II Styrelseskick, III Lag och rätt och V Media (nattordern 2026-11-22), och IV Beslutsfattande (2026-11-24, Joachims text oförändrad, inklusive "Det här har ändrats sedan boken skrevs"). VI Samhälls- och privatekonomi saknar text och står som "kommer". Se *Obeslutat* nedan.
+**Bok-status:** 2026-11-24: motorn är Fysikbok 5a53cf6, med repetitionsboken, övningarna (blocktypen `uppgift`, med uppgiftens bild), och vänster- och högersidor (efterpasset, väg 3). Alla fem temana med text (I–V) har en Öva-bok och en Nationella prov-bok bredvid repetitionsboken (III och V sedan 2026-11-25, IV sedan 2026-11-26). Repetitionsböckerna i *Inför slutprovet*: I Individ, migration och minoriteter, II Styrelseskick, III Lag och rätt och V Media (nattordern 2026-11-22), IV Beslutsfattande (2026-11-24, Joachims text oförändrad, inklusive "Det här har ändrats sedan boken skrevs"), och sedan 2026-11-29 VI Ekonomi och omvärld (två Läsa-böcker: Globalisering och ekonomi, Internationellt samarbete; förr den tomma "Samhälls- och privatekonomi") och VII Livskunskap (en Läsa-bok), bara Läsa än och preliminära tills Joachim bekräftat dem. Se *Obeslutat* nedan.
 
 ---
 
@@ -106,30 +106,35 @@ Följande komponenter implementeras enligt Geografibokens kanoniska mönster:
   - **Del A (original-NP)** publiceras bara om Joachim säger till och ligger inte i repot.
   - Strular fri-texten i lucktexten byts den mot att välja bland begreppen.
   - **Böjningslistan** (godkända bestämda former, `BESTAMD` i `verktyg/md-till-uppgifter.js`) är bekräftad och låst (Joachim, 2026-11-24). Ändras bara på hans beslut.
+- **VI Ekonomi och omvärld och VII Livskunskap (arbetsorder 2026-11-29):** bara Läsa än, inga Öva- eller Nationella prov-böcker; "Extra viktigt"-texten kommer senare. VI (det gamla tomma "Samhälls- och privatekonomi") har två Läsa-böcker, *Läsa: Globalisering och ekonomi* och *Läsa: Internationellt samarbete* (`BOCKER` i `verktyg/md-till-repetitionsbok.js`: `kallor/<bok>.md` blir `innehall/<bok>.js`); VII har en, *Läsa: Livskunskap*. Mappen och id för VI behåller det gamla namnet (`samhalls-och-privatekonomi`; id är nyckeln för det eleven sparat). Källorna är Joachims faktakollade v2-filer.
+  - **Långa stycken delas i källan (Joachim, 2026-11-29):** motorn delar aldrig ett stycke, och styckena i v2-filerna var upp till 1118 tecken (längre än en sida i 1366×633). I `kallor/<bok>.md` står därför styckebrytningar i varje stycke över 600 tecken, bara mellan meningar och vid ett skifte i texten; inga ord är ändrade, och originalet i `kallor/original/` är orört. Väntar på Joachims granskning.
+  - **"Källor för aktuella uppgifter"** står sist i varje bok som en punktlista. En webblänk blir sin länktext (Joachim, 2026-11-29): motorn har inga länkar ut ur boken.
 
 ### Obeslutat (Regel 0 — fråga Joachim, gissa inte)
 1. **Böjningslistan i tema II:s Öva-lucktext** (`TEMAN.styrelseskick.bestamd` i `verktyg/md-till-uppgifter.js`): maktdelningen, enpartistaten, teokratin, censuren, konventionen, civila olydnaden, folkrörelsen, naturrätten. Preliminär tills Joachim bekräftar den.
-2. **Övningarna för tema VI:** byggs när materialet finns (samma verktyg; ett prefix per tema i `TEMAN`).
+2. **Övningarna och "Extra viktigt" för VI och VII:** byggs när materialet finns (samma verktyg; ett prefix per tema i `TEMAN`).
+3. **VI och VII väntar på Joachims bekräftelse** innan de låses (arbetsordern 2026-11-29): böckerna, styckebrytningarna och avsnittssidorna.
 
 ### Sidorna
-- `index.html` — startsidan: de sex temana. Ett tema med en repetitionsbok länkar till sin temasida, `infor-slutprovet/<tema>/index.html` (nattordern 2026-11-22: I, II, III och V; IV 2026-11-24; temasidan är ingången sedan 2026-11-24). Ett tema utan är tonat ("Kommer senare"). Under dem står blocket *Inför slutprovet*.
-- `infor-slutprovet/index.html` — kapitelindexet: sex kort, tonade ("Kommer snart") tills boken har en sammanfattning. Då byts kortet mot `<a class="kapitel-kort" href="<tema>/index.html">` (temasidan), här och på startsidan.
+- `index.html` — startsidan: de sju temana. Ett tema med en repetitionsbok länkar till sin temasida, `infor-slutprovet/<tema>/index.html` (nattordern 2026-11-22: I, II, III och V; IV 2026-11-24; VI och VII 2026-11-29; temasidan är ingången sedan 2026-11-24). Ett tema utan är tonat ("Kommer senare"). Under dem står blocket *Inför slutprovet*.
+- `infor-slutprovet/index.html` — kapitelindexet: sju kort, tonade ("Kommer snart") tills boken har en sammanfattning. Då byts kortet mot `<a class="kapitel-kort" href="<tema>/index.html">` (temasidan), här och på startsidan.
 - `infor-slutprovet/<tema>/` — temasidan, ingången till temat: överst korten Läsa (repetitionsboken) och Öva (övningsboken, där den finns). Mallen ordagrant, `delkapitel.js` och boken i `innehall/repetition.js` (`Bok.niva('repetitionsbok', …)`, tom = "kommer"), skriven av `verktyg/md-till-repetitionsbok.js` ur `kallor/<tema>.md` (se *Textstil*).
 
 ### Böckerna och kapitlen (arbetsnamn)
-Kapitlet **Inför slutprovet** presenterar sex bläddringsbara böcker, en per tema, som repeterar temat. Varje bok står som "kommer" tills sammanfattningen finns. Böckerna är sammanfattnings-/repetitionstext — inte tre-nivå-texter, flipcards eller elevbok.
+Kapitlet **Inför slutprovet** presenterar bläddringsbara böcker, en per tema (två i VI), som repeterar temat. Varje bok står som "kommer" tills sammanfattningen finns. Böckerna är sammanfattnings-/repetitionstext — inte tre-nivå-texter, flipcards eller elevbok.
 
-De sex temana (arbetsnamn, kan justeras):
+De sju temana (arbetsnamn, kan justeras):
 1. Individ, migration och minoriteter
 2. Styrelseskick — demokrati, autokrati, diktatur och mänskliga rättigheter
 3. Lag och rätt
 4. Beslutsfattande — Sveriges och EU:s styrelseskick
 5. Media
-6. Samhälls- och privatekonomi
+6. Ekonomi och omvärld — Globalisering och ekonomi, Internationellt samarbete (till 2026-11-29 "Samhälls- och privatekonomi")
+7. Livskunskap (sedan 2026-11-29)
 
-Startsidan listar de sex temana. De fulla kapitlen byggs senare; till dess länkar ett tema till sin temasida, eller är tonat ("Kommer senare").
+Startsidan listar de sju temana. De fulla kapitlen byggs senare; till dess länkar ett tema till sin temasida, eller är tonat ("Kommer senare").
 
-**NP-liknande frågor per tema:** beställda 2026-11-23, byggda för tema I–V (se *Beslutat*). Tema VI när materialet finns.
+**NP-liknande frågor per tema:** beställda 2026-11-23, byggda för tema I–V (se *Beslutat*). VI och VII när materialet finns.
 
 ### Textstil (Joachim, 2026-11-22)
 Standarden för bokens texter, först repetitionsböckerna i *Inför slutprovet*. Följ den.
@@ -175,8 +180,8 @@ Använd **flat naming** (samma som Geografi): `.elevbok-fraga-block`, `.begrepp-
 | `doc/KOMPONENTER-INNEHALL-HISTORIA-v1.10.md` | komponenter för innehållsproducenter | Historiabok `doc/` |
 | `doc/LEVERANSGUIDE-INNEHALL v2.1.md` | leveransguide för innehållsproducenter | Historiabok `doc/` (identisk med Geografis) |
 | `doc/avsnitts-scaffold-mall.html` | komponent-template (avsnitts-scaffold) | Historiabok `doc/` |
-| `kallor/original/` | Joachims sammanfattningar, ordagrant som de levererades | Joachim (Hämtade filer, 2026-11-22; beslutsfattande 2026-11-24) |
-| `kallor/<tema>.md` | sammanfattningarna i textstilen (källan till böckerna) | `kallor/original/` + stilbearbetningen (beslutsfattande.md: en ordagrann kopia, texten var redan i textstilen) |
+| `kallor/original/` | Joachims sammanfattningar, ordagrant som de levererades | Joachim (Hämtade filer, 2026-11-22; beslutsfattande 2026-11-24; Globalisering och ekonomi, Internationellt samarbete och Livskunskap v2 2026-11-29) |
+| `kallor/<tema>.md` | sammanfattningarna i textstilen (källan till böckerna; i VI en fil per bok, `kallor/<bok>.md`) | `kallor/original/` + stilbearbetningen (beslutsfattande.md: en ordagrann kopia, texten var redan i textstilen; globalisering-och-ekonomi.md, internationellt-samarbete.md och livskunskap.md: originalet med styckebrytningar i de långa styckena, se *Beslutat*) |
 | `verktyg/md-till-repetitionsbok.js` | för in `kallor/<tema>.md` i temats `innehall/repetition.js` | nytt, som Fysiks `verktyg/kap3-omvandlare.js` |
 | `kallor/ovningar/skrivmodell.md` | skrivmodellen (Del C ur det samlade materialet, ordagrant), samma för alla teman och båda övningsböckerna | Joachim (Samlat material, 2026-11-23) |
 | `kallor/ovningar/ai-mall.txt` | AI-mallen för återkoppling på öppna svar, en mall för alla uppgifter; avsnittet med A-exemplet utbytt mot skrivmodellen (beslutet 2026-11-23) | Joachim (arbetsordern) |
