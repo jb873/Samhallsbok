@@ -139,7 +139,7 @@ const TEMAN = {
     typer: { 1: 'flerval', 2: 'flerval', 3: 'lucktext', 4: 'lucktext', 5: 'flerval', 6: 'kryss', 7: 'oppen', 8: 'oppen', 9: 'oppen',
       10: 'oppen', 11: 'oppen', 12: 'oppen', 13: 'oppen', 14: 'oppen' },
     modell: { 7: 'Redogöra', 8: 'Redogöra', 9: 'Resonera', 10: 'Resonera', 11: 'Resonera', 12: 'Redogöra', 13: 'Resonera', 14: 'Resonera' },
-    // BÖJNINGSLISTAN ÄR PRELIMINÄR (Code 2026-11-29, Joachim sov; bekräftas innan den låses): bestämd form, och i 2018 B7
+    // Böjningslistan är granskad 2026-12-02 – se CLAUDE.md, Beslutat (Tema VI). (Code 2026-11-29, Joachim sov; bekräftas innan den låses): bestämd form, och i 2018 B7
     // BNP utskrivet, som fotnoten förklarar det
     bestamd: { 'arbetslöshetsersättning': ['arbetslöshetsersättningen'], 'bruttolön': ['bruttolönen'], 'barnbidrag': ['barnbidraget'],
       'inkomstskatt': ['inkomstskatten'], 'moms': ['momsen'], 'monopol': ['monopolet'], 'bostadsbidrag': ['bostadsbidraget'],
