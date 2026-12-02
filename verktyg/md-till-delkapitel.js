@@ -5,7 +5,7 @@
 //   node verktyg/md-till-delkapitel.js            alla avsnitt i AVSNITT
 //   node verktyg/md-till-delkapitel.js --prova    skriver inget, prövar bara källorna och visar vad som skulle skrivas
 //
-// En text (en fil per nivå: <namn>-enkel.md, <namn>-v3.md = Standard, <namn>-fordjupning.md), ordagrant, bara formen ändras:
+// En text (en fil per nivå: <namn>-enkel.md, <namn>-v3.md = Standard (eller den version texten anger), <namn>-fordjupning.md), ordagrant, bara formen ändras:
 //   # 1.1 Titel        textens titel, utan källans nummer (motorn kallar texterna A, B …; Joachim 2026-12-02)
 //   Kapitel: / Delkapitel 1: / Nivå:   metadata – står inte i boken (Nivå prövas mot filens nivå)
 //   ## Kärnpunkter     punkterna i motorns ruta "🎯 Kärnpunkter", först i texten
@@ -16,7 +16,7 @@
 // Texten blir ett avsnitt med textens titel, och sist länken till Elevboken (motorns lank).
 // Allt annat i en källa (en lista i brödtexten, en okänd ##-rubrik) stoppar verktyget: det finns ingen regel för det.
 //
-// Elevboken (elevbok-<kapitel>-v3.md, bara avsnittets del "## Delkapitel N: …"): ### 1.1 Titel blir delen A (motorns
+// Elevboken (avsnittets elevbok, t.ex. elevbok-demokrati-v3.md, bara avsnittets del "## Delkapitel N: …"): ### 1.1 Titel blir delen A (motorns
 // bokstav, textens titel), varje "**Typ:** fråga" en fråga med typen först i frågetexten, ordagrant ("Begrepp: Förklara
 // med egna ord: …"), och ### Resonera – delkapitel N den sista delen. Inledningen (texten före det första ##) står
 // ordagrant överst på elevbokssidan. Plattformens schema: typ "grund" (Leveransguiden DEL 3). Frågornas id är nycklarna
@@ -37,8 +37,20 @@ const AVSNITT = [
       { id: 'sa-skyddas-demokratin', fil: 'demokrati-1-2-sa-skyddas-demokratin', nr: '1.2' },
       { id: 'diktaturens-kannetecken', fil: 'demokrati-1-3-diktaturens-kannetecken', nr: '1.3' },
       { id: 'livet-utan-fri-och-rattigheter', fil: 'demokrati-1-4-livet-utan-fri-och-rattigheter', nr: '1.4' }
+    ] },
+  // Avsnitt II (Joachim 2026-12-02): Standard är v2 i 2.1 och 2.2 och v3 i 2.3 och 2.4 ("inga andra"); elevboken v4,
+  // vars delkapitel 1 är detsamma som v3:s (avsnitt I byggs fortfarande ur v3).
+  { mapp: 'demokrati/folkstyre-och-paverkan', kallor: 'kallor/demokrati', del: 2, romersk: 'II',
+    delkapitelId: 'sam-demokrati-folkstyre-och-paverkan', titel: 'Folkstyre och påverkan', kapitel: 'Demokrati',
+    elevbok: 'elevbok-demokrati-v4.md', fragaPrefix: 'q_d2',
+    texter: [
+      { id: 'demokratins-ideer-och-framvaxt', fil: 'demokrati-2-1-demokratins-ideer-och-framvaxt', nr: '2.1', standard: 'v2' },
+      { id: 'direkt-och-representativ-demokrati', fil: 'demokrati-2-2-direkt-och-representativ-demokrati', nr: '2.2', standard: 'v2' },
+      { id: 'ideologier-och-partier', fil: 'demokrati-2-3-ideologier-och-partier', nr: '2.3' },
+      { id: 'att-paverka-mellan-valen', fil: 'demokrati-2-4-att-paverka-mellan-valen', nr: '2.4' }
     ] }
 ];
+// Standard är <namn>-v3.md, om inte texten anger en annan version (standard: 'v2')
 const NIVAER = [{ id: 'enkel', namn: 'Enkel', fil: 'enkel' }, { id: 'standard', namn: 'Standard', fil: 'v3' },
   { id: 'fordjupning', namn: 'Fördjupning', fil: 'fordjupning' }];
 
@@ -272,7 +284,8 @@ for (const a of AVSNITT) {
   for (const text of a.texter) {
     let titel = null;
     for (const niva of NIVAER) {
-      const kalla = `${a.kallor}/${text.fil}-${niva.fil}.md`, t = lasText(path.join(ROT, kalla), niva, text.nr);
+      const version = (niva.id === 'standard' && text.standard) || niva.fil;
+      const kalla = `${a.kallor}/${text.fil}-${version}.md`, t = lasText(path.join(ROT, kalla), niva, text.nr);
       if (titel && t.titel !== titel) stopp(`${kalla}: titeln "${t.titel}", på andra nivåer "${titel}"`);
       titel = titel || t.titel;
       t.bilder.forEach(b => bilder.push({ text: `${text.nr} ${niva.namn}`, rubrik: b.efter && b.efter.text, slag: b.slag, rad: b.text }));

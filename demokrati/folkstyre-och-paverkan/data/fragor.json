@@ -1,0 +1,201 @@
+{
+  "delkapitel": "sam-demokrati-folkstyre-och-paverkan",
+  "_kommentar": "Elevboken för avsnitt II Folkstyre och påverkan, skriven av verktyg/md-till-delkapitel.js ur kallor/demokrati/elevbok-demokrati-v4.md (bara \"Delkapitel 2\"). Delarna A–D är källans 2.1, 2.2, 2.3, 2.4 (Joachim 2026-12-02), Resonera sist. Frågetypen står först i frågetexten, ordagrant. Id:na är nycklarna för elevernas svar – byt dem aldrig.",
+  "avsnitt": [
+    {
+      "id": "a1_demokratins_ideer_och_framvaxt",
+      "nummer": 1,
+      "titel": "Demokratins idéer och framväxt",
+      "fragor": [
+        {
+          "id": "q_d2_a_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: envälde, naturrätt, samhällskontrakt, allmän och lika rösträtt, folkrörelse."
+        },
+        {
+          "id": "q_d2_a_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad som hände med rösträtten i Sverige 1909, 1919 och 1921."
+        },
+        {
+          "id": "q_d2_a_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad arbetarrörelsen kämpade för."
+        },
+        {
+          "id": "q_d2_a_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad nykterhetsrörelsen kämpade för."
+        },
+        {
+          "id": "q_d2_a_05",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad frikyrkorörelsen kämpade för."
+        },
+        {
+          "id": "q_d2_a_06",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad kvinnorörelsen kämpade för."
+        },
+        {
+          "id": "q_d2_a_07",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för vad John Locke menade med naturrätt och samhällskontrakt."
+        },
+        {
+          "id": "q_d2_a_08",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur rösträtten har förändrats från 1921 till i dag."
+        },
+        {
+          "id": "q_d2_a_09",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur folkrörelserna bidrog till att Sverige blev en demokrati."
+        }
+      ]
+    },
+    {
+      "id": "a2_direkt_och_representativ_demokrati",
+      "nummer": 2,
+      "titel": "Direkt och representativ demokrati",
+      "fragor": [
+        {
+          "id": "q_d2_b_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: direkt demokrati, representativ demokrati, folkomröstning, rådgivande folkomröstning, elitstyre."
+        },
+        {
+          "id": "q_d2_b_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad folkomröstningarna 1922, 1957 och 1980 handlade om."
+        },
+        {
+          "id": "q_d2_b_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv folkomröstningarna om EU 1994 och om euron 2003, och hur de slutade."
+        },
+        {
+          "id": "q_d2_b_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv folkomröstningen om högertrafik 1955 och vad den visar om rådgivande folkomröstningar."
+        },
+        {
+          "id": "q_d2_b_05",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för fördelar och nackdelar med direkt demokrati."
+        },
+        {
+          "id": "q_d2_b_06",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för fördelar och nackdelar med representativ demokrati."
+        },
+        {
+          "id": "q_d2_b_07",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för varför folkomröstningar används i en representativ demokrati."
+        }
+      ]
+    },
+    {
+      "id": "a3_ideologier_och_partier",
+      "nummer": 3,
+      "titel": "Ideologier och partier",
+      "fragor": [
+        {
+          "id": "q_d2_c_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: ideologi, politiskt parti, partiprogram, vänster–högerskalan, GAL–TAN-skalan."
+        },
+        {
+          "id": "q_d2_c_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad liberalismen anser är viktigast."
+        },
+        {
+          "id": "q_d2_c_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad konservatismen anser är viktigast."
+        },
+        {
+          "id": "q_d2_c_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad socialismen anser är viktigast."
+        },
+        {
+          "id": "q_d2_c_05",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad vänster–högerskalan mäter och vad som utmärker vänster respektive höger."
+        },
+        {
+          "id": "q_d2_c_06",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad GAL–TAN-skalan mäter och vad bokstäverna står för."
+        },
+        {
+          "id": "q_d2_c_07",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur liberalismen, konservatismen och socialismen ser på statens roll."
+        },
+        {
+          "id": "q_d2_c_08",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för varför man behöver två skalor för att beskriva partierna."
+        }
+      ]
+    },
+    {
+      "id": "a4_att_paverka_mellan_valen",
+      "nummer": 4,
+      "titel": "Att påverka mellan valen",
+      "fragor": [
+        {
+          "id": "q_d2_d_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: opinion, demonstration, civil olydnad, propaganda, populism, desinformation, källkritik."
+        },
+        {
+          "id": "q_d2_d_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv hur en opinion bildas och varför politiker lyssnar på den."
+        },
+        {
+          "id": "q_d2_d_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv hur man kan påverka genom ett parti eller en intresseorganisation."
+        },
+        {
+          "id": "q_d2_d_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad en demonstration är och vad som skiljer rätten att demonstrera i Sverige från i en diktatur."
+        },
+        {
+          "id": "q_d2_d_05",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv hur du med källkritik kan granska en uppgift."
+        },
+        {
+          "id": "q_d2_d_06",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för vad civil olydnad är och varför det är omdiskuterat. Använd exemplet med Rosa Parks."
+        },
+        {
+          "id": "q_d2_d_07",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur populism och desinformation kan bli ett hot mot demokratin."
+        }
+      ]
+    },
+    {
+      "id": "a5_resonera",
+      "nummer": 5,
+      "titel": "Resonera",
+      "fragor": [
+        {
+          "id": "q_d2_resonera_01",
+          "typ": "grund",
+          "fraga": "Är civil olydnad någonsin rätt i en demokrati? Resonera kring argument för och emot, och gör en avvägning."
+        }
+      ]
+    }
+  ]
+}

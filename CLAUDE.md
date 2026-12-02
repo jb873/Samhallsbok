@@ -124,12 +124,17 @@ Följande komponenter implementeras enligt Geografibokens kanoniska mönster:
 - **Nivåregler för Samhällsboken (Joachim, 2026-12-01; avviker från Leveransguidens DEL 2 och DEL 3):**
   - **Enkel är uppackad och mer förklarande, inte kortare.** Den får vara längre än Standard.
   - **Fördjupning förbereder för gymnasiet och får ha bilder.**
-- **Kapitlet Demokrati, avsnitt I Demokrati och diktatur (arbetsorder 2026-12-02, beslut efter steg 1):** det första fulla kapitlet, med tre nivåer och elevbok. Mappen `demokrati/` (kapitelindex) och `demokrati/demokrati-och-diktatur/` (avsnittssidan, mallen ordagrant); avsnitt II Folkstyre och påverkan (`demokrati/folkstyre-och-paverkan/`) byggs senare. Startsidan har kortet Demokrati först under Innehåll; Inför slutprovet står sist.
+- **Kapitlet Demokrati, avsnitt I Demokrati och diktatur (arbetsorder 2026-12-02, beslut efter steg 1):** det första fulla kapitlet, med tre nivåer och elevbok. Mappen `demokrati/` (kapitelindex) och `demokrati/demokrati-och-diktatur/` (avsnittssidan, mallen ordagrant); avsnitt II se nedan. Startsidan har kortet Demokrati först under Innehåll; Inför slutprovet står sist.
   - **Källorna** (Joachims v3, enkel och fördjupning, och `elevbok-demokrati-v3.md`) ligger ordagrant i `kallor/demokrati/`. `node verktyg/md-till-delkapitel.js` skriver texterna (`innehall/<text>/<nivå>.js`) och elevbokens `data/fragor.json`, och stoppar om en text inte står ordagrant. Skriv aldrig i de filerna för hand.
   - **Texterna** är motorns "en bok per text" (`texter`): A Demokratins kännetecken, B Så skyddas demokratin, C Diktaturens kännetecken, D Livet utan fri- och rättigheter (källornas 1.1–1.4). Motorns A–D och "Avsnitt I" står kvar, ingen motorändring. Raderna Kapitel/Delkapitel/Nivå är metadata och står inte i boken.
   - **Ett avsnitt per text:** kärnpunkterna först, som motorns ruta med rubriken "🎯 Kärnpunkter" (ingen motorändring), sedan de sex påståenderubrikerna ordagrant med brödtexten, och sist länken till Elevboken. Kursiv finns inte i motorn och står som vanlig text; orden står kvar.
   - **Bilder:** inga än. Fördjupningens rader "Bildförslag:" och "Bildtext:" står inte i boken; Joachim gör bilderna.
   - **Elevboken:** plattformens elevbok, `plattform/` kopierad byte för byte ur Fysikbok 0c26430 (som är Geografibok cd9251d med prefixet som parameter), med Samhällets prefix `sam-elev-`. Sidan `elevbok.html` har källans inledning ordagrant överst och fem delar: A–D (källans 1.1–1.4, med textens titel) och sist Resonera, som hör till avsnittet. Frågetypen står först i frågetexten, ordagrant som i källan ("Begrepp: Förklara med egna ord: …"); alla frågor har plattformens `typ: "grund"`. "Delkapitel 1" i källans rubriker följer motorns benämning, "Avsnitt I". Grindens elevbokskontroll gäller `sam-elev-`.
+  - **Undertiteln** (Joachim 2026-12-02): "demokratins kännetecken, skyddet för demokratin, diktatur och livet utan fri- och rättigheter". Grinden kräver fortfarande en undertitel i avsnittssidans banner.
+- **Kapitlet Demokrati, avsnitt II Folkstyre och påverkan (Joachim 2026-12-02):** byggt exakt som avsnitt I, med samma verktyg, komponenter och beslut. Mappen `demokrati/folkstyre-och-paverkan/`, delkapitel 2; kortet II på kapitelindexet är en länk.
+  - **Undertiteln:** "demokratins idéer och framväxt, direkt och representativ demokrati, ideologier och påverkan".
+  - **Källorna** (bara dessa versioner): Standard är v2 i 2.1 och 2.2 och v3 i 2.3 och 2.4 (`standard: 'v2'` på texten i `AVSNITT`, `verktyg/md-till-delkapitel.js`), samt enkel och fördjupning. Texterna: A Demokratins idéer och framväxt, B Direkt och representativ demokrati, C Ideologier och partier, D Att påverka mellan valen (källornas 2.1–2.4).
+  - **Elevboken:** `elevbok-demokrati-v4.md`, delkapitel 2: A–D och sist "Resonera – avsnitt II". Avsnitt I:s elevbok byggs fortfarande ur v3 och är oförändrad (v4 har samma frågor i delkapitel 1).
 
 ### Obeslutat (Regel 0 — fråga Joachim, gissa inte)
 1. **Böjningslistan i tema II:s Öva-lucktext** (`TEMAN.styrelseskick.bestamd` i `verktyg/md-till-uppgifter.js`): maktdelningen, enpartistaten, teokratin, censuren, konventionen, civila olydnaden, folkrörelsen, naturrätten. Preliminär tills Joachim bekräftar den.
@@ -217,9 +222,9 @@ Använd **flat naming** (samma som Geografi): `.elevbok-fraga-block`, `.begrepp-
 | `verktyg/uppgifter-gemensamt.js` | det som de två övningsverktygen delar: märkningen, skrivmodellen, prompten, facit med nyckelord och spärren mot A-exemplen | nytt (2026-11-24) |
 | `infor-slutprovet/<tema>/innehall/nationella-prov.js` | temats Nationella prov-bok (genererad, skriv inte för hand) | `verktyg/md-till-np.js` |
 | `plattform/` | plattformens elevbok (moduler och `elevbok.css`); ändras i plattformen först, aldrig här | Fysikbok 0c26430 `plattform/`, byte för byte (2026-12-02) |
-| `demokrati/` | kapitlet Demokrati: `index.html` (kapitelindex) och `demokrati-och-diktatur/` (avsnitt I: mallen ordagrant, `delkapitel.js`, texterna, `elevbok.html`, `data/fragor.json`) | nytt (arbetsorder 2026-12-02) |
-| `kallor/demokrati/` | Joachims texter (v3, enkel, fördjupning) och elevbok, ordagrant som de levererades | Joachim (Hämtade filer, 2026-12-02) |
-| `verktyg/md-till-delkapitel.js` | för in `kallor/demokrati/` i avsnittets texter, `data/fragor.json` och `elevbok.html`, och stoppar om en text inte står ordagrant | nytt (2026-12-02) |
+| `demokrati/` | kapitlet Demokrati: `index.html` (kapitelindex) och avsnittssidorna `demokrati-och-diktatur/` (I) och `folkstyre-och-paverkan/` (II), var och en mallen ordagrant, `delkapitel.js`, texterna, `elevbok.html` och `data/fragor.json` | nytt (arbetsorder 2026-12-02) |
+| `kallor/demokrati/` | Joachims texter (avsnitt I: v3, enkel, fördjupning; avsnitt II: v2/v3, enkel, fördjupning) och elevböcker (v3, v4), ordagrant som de levererades | Joachim (Hämtade filer, 2026-12-02) |
+| `verktyg/md-till-delkapitel.js` | för in `kallor/demokrati/` i avsnittens texter, `data/fragor.json` och `elevbok.html`, och stoppar om en text inte står ordagrant | nytt (2026-12-02) |
 
 Mallarna i `mall/nav-skal/` är referenser, inte sidor i boken: de pekar fortfarande på Geografis innehåll och sökvägar.
 
