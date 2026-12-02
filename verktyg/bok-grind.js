@@ -3393,17 +3393,19 @@ async function provaSidorna(lage) {
  * Plattformens elevbok (plattform/, ur Geografibok) hämtar sina frågor med fetch (data/fragor.json), och det går inte
  * från file:// – därför serveras Fysik/ här över http (127.0.0.1); med --webb prövas Pages. Prövas för varje
  * delkapitel vars hjalpmedel.elevbok är en sida i mappen med en data/fragor.json:
- *  - sidan inbäddad: frågorna ritas, numrerade 1–n i datafilens ordning, med frågans text; hjälpraderna (hjalp) under
+ *  - sidan inbäddad: frågorna ritas, numrerade 1–n i datafilens ordning (en sida med flera delar, .underdel, numrerar
+ *    varje del för sig – Samhälle 2026-12-02, Demokrati I: A–D och Resonera), med frågans text; hjälpraderna (hjalp) under
  *    frågan i vanlig stil, bara frågan i fetstil; underfrågorna (underfragor) som a, b, c … utan eget nummer, med en
  *    ruta var och ingen ruta för huvudfrågan (2026-11-06); ingen banner;
- *  - ett svar i en underfrågas ruta sparas under fysikens prefix (fys-elev-), inget under geografins (geo-elev-), och
- *    finns kvar efter omladdning; exporten (Spara mitt arbete) innehåller bara fys-elev-nycklar, med underfrågans svar,
+ *  - ett svar i en underfrågas ruta sparas under Samhällets prefix (sam-elev-, ELEV_PREFIX), inget under geografins
+ *    (geo-elev-), och finns kvar efter omladdning; exporten (Spara mitt arbete) innehåller bara sam-elev-nycklar, med underfrågans svar,
  *    fast geografin har data på samma ursprung; ett svar som sparats under huvudfrågan innan den fick underfrågor står
  *    kvar under dem, märkt "Ditt tidigare svar";
  *  - fliken Elevboken på avsnittssidan visar sidan inbäddad, med svaret;
  *  - länken i Sammanfattningen öppnar elevboken ovanpå boken, och Esc leder tillbaka till samma sida.
  * Negativt prov (--negativ): ?prova=prefix låter sidan använda plattformens standardprefix – provet ska bli rött. */
-const ELEV_PREFIX = 'fys-elev-';
+// Samhällets prefix (arbetsorder 2026-12-02: Fysiks plattform/ med sam-elev-; i Fysiks grind fys-elev-)
+const ELEV_PREFIX = 'sam-elev-';
 const TYPER = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.ttf': 'font/ttf', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 let httpBas = null;
@@ -3461,8 +3463,9 @@ async function provaElevboken(dk, lage, prova = '') {
     // 1. Sidan inbäddad: numren, frågans text, hjälpraderna i vanlig stil, underfrågorna med en ruta var
     await ga(mapp + sida + '?embed=1' + prova);
     const a = await c.ev(`(${LAS})(document)`);
-    const nr = Array.from({ length: antal }, (_, i) => i + 1).join(',');
-    provaK(`elevboken: ${antal} frågor ritas, numrerade 1–${antal} (underfrågorna utan eget nummer), frågans text som i datafilen`,
+    // numren per del (avsnitt i datafilen), som plattformens ritning: med en del på sidan blir det 1–n
+    const nr = fragor.avsnitt.flatMap(x => x.fragor.map((_, i) => i + 1)).join(',');
+    provaK(`elevboken: ${antal} frågor ritas, numrerade 1–n i varje del (${fragor.avsnitt.map(x => x.fragor.length).join(', ')}; underfrågorna utan eget nummer), frågans text som i datafilen`,
       a.antal === antal && a.nr === nr && a.fragor.every((x, i) => x.id === alla[i].id && x.text === alla[i].fraga && x.rader === alla[i].fraga.split('\n').length),
       `${a.antal} frågor, nr ${a.nr}` + a.fragor.filter((x, i) => !alla[i] || x.text !== alla[i].fraga).map(x => ` | ${x.id}: ${JSON.stringify(x.text).slice(0, 60)}`).join(''));
     provaK('elevboken: hjälpraderna ("Använd begreppen", "Läs i") under frågan i vanlig stil – bara frågan i fetstil',

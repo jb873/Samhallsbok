@@ -1,0 +1,146 @@
+{
+  "delkapitel": "sam-demokrati-demokrati-och-diktatur",
+  "_kommentar": "Elevboken för avsnitt I Demokrati och diktatur, skriven av verktyg/md-till-delkapitel.js ur kallor/demokrati/elevbok-demokrati-v3.md (bara \"Delkapitel 1\"). Delarna A–D är källans 1.1, 1.2, 1.3, 1.4 (Joachim 2026-12-02), Resonera sist. Frågetypen står först i frågetexten, ordagrant. Id:na är nycklarna för elevernas svar – byt dem aldrig.",
+  "avsnitt": [
+    {
+      "id": "a1_demokratins_kannetecken",
+      "nummer": 1,
+      "titel": "Demokratins kännetecken",
+      "fragor": [
+        {
+          "id": "q_d1_a_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: demokrati, majoritetsprincipen, rättssäkerhet."
+        },
+        {
+          "id": "q_d1_a_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad allmän och lika rösträtt innebär."
+        },
+        {
+          "id": "q_d1_a_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv två rättigheter och två skyldigheter du har i en demokrati. Förklara kort vad var och en innebär."
+        },
+        {
+          "id": "q_d1_a_04",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för de åtta delarna som ingår i ett demokratiskt land."
+        },
+        {
+          "id": "q_d1_a_05",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för varför en demokrati behöver både rättigheter och skyldigheter."
+        }
+      ]
+    },
+    {
+      "id": "a2_sa_skyddas_demokratin",
+      "nummer": 2,
+      "titel": "Så skyddas demokratin",
+      "fragor": [
+        {
+          "id": "q_d1_b_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: grundlag, maktdelning, offentlighetsprincipen."
+        },
+        {
+          "id": "q_d1_b_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv Sveriges fyra grundlagar och vad var och en handlar om."
+        },
+        {
+          "id": "q_d1_b_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv de tre delar som Montesquieu delade upp makten i, och vem som har varje del i Sverige."
+        },
+        {
+          "id": "q_d1_b_04",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur demokratin skyddas i Sverige."
+        },
+        {
+          "id": "q_d1_b_05",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för vilka brister det kan finnas i en demokrati."
+        }
+      ]
+    },
+    {
+      "id": "a3_diktaturens_kannetecken",
+      "nummer": 3,
+      "titel": "Diktaturens kännetecken",
+      "fragor": [
+        {
+          "id": "q_d1_c_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: autokrati, diktatur, statskupp, totalitär."
+        },
+        {
+          "id": "q_d1_c_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad en enpartistat är. Ge ett exempel på ett land."
+        },
+        {
+          "id": "q_d1_c_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad en militärdiktatur är. Ge ett exempel på ett land."
+        },
+        {
+          "id": "q_d1_c_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad en teokrati är. Ge ett exempel på ett land."
+        },
+        {
+          "id": "q_d1_c_05",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad en absolut monarki är och hur den skiljer sig från Sveriges monarki."
+        },
+        {
+          "id": "q_d1_c_06",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur en diktatur kan uppstå."
+        },
+        {
+          "id": "q_d1_c_07",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för skillnaden mellan en auktoritär och en totalitär stat."
+        }
+      ]
+    },
+    {
+      "id": "a4_livet_utan_fri_och_rattigheter",
+      "nummer": 4,
+      "titel": "Livet utan fri- och rättigheter",
+      "fragor": [
+        {
+          "id": "q_d1_d_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: censur, självcensur, propaganda, politisk fånge."
+        },
+        {
+          "id": "q_d1_d_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vilka rättigheter som saknas i en diktatur och vad det innebär för människorna som bor där."
+        },
+        {
+          "id": "q_d1_d_03",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur censur och propaganda hjälper makthavarna att behålla makten i en diktatur."
+        }
+      ]
+    },
+    {
+      "id": "a5_resonera",
+      "nummer": 5,
+      "titel": "Resonera",
+      "fragor": [
+        {
+          "id": "q_d1_resonera_01",
+          "typ": "grund",
+          "fraga": "Varför är fria medier ett hot mot en diktatur? Resonera kring vad som skulle kunna hända med makthavarnas makt om medierna fick granska dem fritt."
+        }
+      ]
+    }
+  ]
+}

@@ -213,6 +213,10 @@ Använd **flat naming** (samma som Geografi): `.elevbok-fraga-block`, `.begrepp-
 | `verktyg/md-till-np.js` | för in Del A (de riktiga NP-uppgifterna) och Del C i temats `innehall/nationella-prov.js`; läser aldrig A-exemplen in i boken. Godkända bilder i `BILDER` (temasidans `bilder/`) | nytt (2026-11-24) |
 | `verktyg/uppgifter-gemensamt.js` | det som de två övningsverktygen delar: märkningen, skrivmodellen, prompten, facit med nyckelord och spärren mot A-exemplen | nytt (2026-11-24) |
 | `infor-slutprovet/<tema>/innehall/nationella-prov.js` | temats Nationella prov-bok (genererad, skriv inte för hand) | `verktyg/md-till-np.js` |
+| `plattform/` | plattformens elevbok (moduler och `elevbok.css`); ändras i plattformen först, aldrig här | Fysikbok 0c26430 `plattform/`, byte för byte (2026-12-02) |
+| `demokrati/` | kapitlet Demokrati: `index.html` (kapitelindex) och `demokrati-och-diktatur/` (avsnitt I: mallen ordagrant, `delkapitel.js`, texterna, `elevbok.html`, `data/fragor.json`) | nytt (arbetsorder 2026-12-02) |
+| `kallor/demokrati/` | Joachims texter (v3, enkel, fördjupning) och elevbok, ordagrant som de levererades | Joachim (Hämtade filer, 2026-12-02) |
+| `verktyg/md-till-delkapitel.js` | för in `kallor/demokrati/` i avsnittets texter, `data/fragor.json` och `elevbok.html`, och stoppar om en text inte står ordagrant | nytt (2026-12-02) |
 
 Mallarna i `mall/nav-skal/` är referenser, inte sidor i boken: de pekar fortfarande på Geografis innehåll och sökvägar.
 
