@@ -217,7 +217,8 @@ function elevbokHtml(a, eb) {
      Geografibok cd9251d med prefixet som parameter – se bokskal/README.md, "Elevboken") med frågorna i data/fragor.json.
      SKRIVEN AV verktyg/md-till-delkapitel.js ur ${a.kallor}/${a.elevbok} – ändra inte här. Inledningen ordagrant
      överst, sedan delarna A–D (källans ${a.texter.map(t => t.nr).join('–')}) och sist Resonera. Fliken Elevboken och länken
-     inifrån boken öppnar sidan inbäddad (?embed=1): då visas inte bannern. Svaren sparas under prefixet sam-elev-. -->
+     inifrån boken öppnar sidan inbäddad (?embed=1): då visas inte bannern. Svaren sparas under prefixet sam-elev-.
+     PILOT (2026-12-03): js/elevbok-bok.js visar frågorna i läsbokens bokformat, en sida per fråga. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -229,6 +230,7 @@ function elevbokHtml(a, eb) {
 <link rel="stylesheet" href="../../bokskal/bok.css">
 <link rel="stylesheet" href="../../plattform/css/elevbok.css">
 <link rel="stylesheet" href="../../css/bok-samhalle.css">
+<link rel="stylesheet" href="../../css/elevbok-bok.css">
 </head>
 <body>
 <header class="hero-banner">
@@ -264,6 +266,8 @@ ${delar}
 <script src="../../plattform/js/egna-fragor.js" defer></script>
 <script src="../../plattform/js/avsnitt-elevbok.js" defer></script>
 <script src="../../plattform/js/elevdata-overforing.js" defer></script>
+<!-- PILOT (Joachim 2026-12-03): elevboken i läsbokens bokformat, en sida per fråga (js/elevbok-bok.js) -->
+<script src="../../js/elevbok-bok.js" defer></script>
 <script>
   // Spara mitt arbete / Ladda från fil: bara samhällets nycklar för det här avsnittet
   addEventListener('DOMContentLoaded', () => ElevdataOverforing.montera(document.getElementById('elevdata-verktyg'),

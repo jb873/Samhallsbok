@@ -1,0 +1,57 @@
+/* elevbok-bok.css – PILOT (Joachim 2026-12-03, bara samhällsboken): elevboken i läsbokens bokformat (js/elevbok-bok.js).
+ * Läsbokens klasser (bokskal/bok.css: .bokapp, .scen, .sida, .sidhuvud, .sidinnehall, .sidpil, .las-knapp, .meny,
+ * .toc) ger utseendet; här står bara det som är elevbokens. Allt är avgränsat till .eb-bok (boken) och .eb-oppna
+ * (knappen på sidan), så att läsboken och plattformens elevbok i övrigt är oförändrade. */
+
+/* Medan boken är öppen rullar inte sidan bakom den */
+html.eb-oppen, html.eb-oppen body { overflow: hidden; }
+
+/* Sidan: en enkelsida i mitten, som läsbokens enkelsida */
+.eb-bok .sida { border-radius: 3px; box-shadow: 0 12px 34px rgba(0, 0, 0, .38); }
+.eb-bok.smal .sida { border-radius: 0; box-shadow: none; }
+.eb-bok .sida[hidden] { display: none; }
+
+/* Sida 1: inledningen och delarna */
+.eb-bok .eb-inledning { font-size: .9em; }
+.eb-bok .eb-inledning ul { margin: 0 0 .55em; padding-left: 1.2em; }
+.eb-bok .eb-inledning li { margin: 0 0 .2em; }
+.eb-bok .innehall-rubrik { margin-top: .9em; }
+
+/* En frågesida: frågan överst i fetstil, skrivytan fyller resten av sidan och rullar inom sidan */
+.eb-fragesida .sidinnehall { display: flex; flex-direction: column; overflow: hidden; }
+.eb-fragesida .elevbok-fraga-block { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+.eb-fragesida .elevbok-fraga-block > * { flex-shrink: 0; }
+.eb-fragesida .elevbok-fraga-titel { font-size: 1em; font-weight: 600; line-height: 1.35; margin: 0 0 .6em; }
+.eb-fragesida .elevbok-textarea-wrapper { flex: 1 1 auto; min-height: 0; display: flex; }
+/* plattformens auto-expand sätter höjden i style – i boken fyller rutan sidan och rullar i stället */
+.eb-fragesida .elevbok-textarea {
+  flex: 1 1 auto; height: auto !important; min-height: 0; resize: none; overflow-y: auto; overscroll-behavior: contain;
+  /* elevens text en aning mindre än läsbokens (≈14 px vid 1366 × 633), bara i skrivytan */
+  font-size: calc(var(--fs) * .7); line-height: 1.55;
+  /* förslag: elevens text i en svag bläckton (baspalettens --ink-blue #4a6a85, 4,8:1 mot rutan) */
+  color: #4a6a85;
+}
+.eb-fragesida .sparstatus { font-size: 12px; padding-top: 2px; }
+/* mobilen: 16 px, annars zoomar iPhone in när eleven börjar skriva */
+.eb-bok.smal .eb-fragesida .elevbok-textarea { font-size: 16px; }
+
+/* Innehåll · frågor: delarna som läsbokens avsnitt, frågorna under med nummer, början av frågan och sidan */
+.eb-toc > li + li { margin-top: .5em; }
+.eb-toc-fragor { list-style: none; margin: .15em 0 0; padding: 0; }
+.eb-toc-fraga { font-size: .88em; padding: .12em 0; }
+.eb-toc-fraga .toc-titel { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eb-toc-fraga .toc-sida { margin-left: .8em; }
+.eb-toc-fraga[aria-current="page"] .toc-titel { font-weight: 600; }
+.eb-toc-fraga[aria-current="page"] .toc-titel::after { content: none; }
+
+/* Mobilen: listerna överst och nederst, som läsbokens */
+.eb-topptitel { justify-self: center; font-family: var(--rubrik); font-size: 15px; }
+.eb-mobiltext { justify-self: center; font-size: 14px; color: var(--list-dampad); }
+
+/* På sidan (boken stängd): knappen under varje del som öppnar boken vid delens första fråga */
+.eb-oppna-rad { text-align: center; margin: .2rem 0 1.4rem; }
+.eb-oppna {
+  font-family: var(--rubrik); font-size: 15px; letter-spacing: .04em; color: var(--accent); cursor: pointer;
+  background: none; border: 1px solid rgba(91, 47, 78, .35); border-radius: 4px; padding: 6px 16px;
+}
+.eb-oppna:hover { background: rgba(91, 47, 78, .07); }
