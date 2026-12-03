@@ -135,6 +135,10 @@ Följande komponenter implementeras enligt Geografibokens kanoniska mönster:
   - **Undertiteln:** "demokratins idéer och framväxt, direkt och representativ demokrati, ideologier och påverkan".
   - **Källorna** (bara dessa versioner): Standard är v2 i 2.1 och 2.2 och v3 i 2.3 och 2.4 (`standard: 'v2'` på texten i `AVSNITT`, `verktyg/md-till-delkapitel.js`), samt enkel och fördjupning. Texterna: A Demokratins idéer och framväxt, B Direkt och representativ demokrati, C Ideologier och partier, D Att påverka mellan valen (källornas 2.1–2.4).
   - **Elevboken:** `elevbok-demokrati-v4.md`, delkapitel 2: A–D och sist "Resonera – avsnitt II". Avsnitt I:s elevbok byggs fortfarande ur v3 och är oförändrad (v4 har samma frågor i delkapitel 1).
+- **Kapitlet Beslutsfattande, avsnitt I Sveriges styrelseskick (arbetsorder 2026-12-03):** byggt exakt som kapitlet Demokrati, med samma motor, mall, verktyg, komponenter och beslut (kärnpunktsrutan, ett avsnitt per text, motorns A–D och "Avsnitt I", kursiv som vanlig text, metadata- och Bildförslag-/Bildtext-raderna står inte i boken). Mappen `beslutsfattande/` (kapitelindex: kortet I är en länk, II Kommun och region och III EU och Norden tonade "Kommer snart") och `beslutsfattande/sveriges-styrelseskick/` (avsnittssidan, mallen ordagrant). Startsidan har kortet Beslutsfattande efter Demokrati under Innehåll; Inför slutprovet står sist. Obeslutat 6, 7 och 8 gäller även här.
+  - **Undertiteln:** "styrelseformer och maktdelning, riksdagen och valen, lagstiftning och budget, regeringen och myndigheterna".
+  - **Källorna** (Joachims, ordagrant i `kallor/beslutsfattande/`): Standard är v2 i alla fyra texterna (`standard: 'v2'` i `AVSNITT`, `verktyg/md-till-delkapitel.js`), samt enkel och fördjupning. Texterna: A Demokratier kan styras på olika sätt, B Riksdagen och valen, C Från förslag till beslut, D Regeringen och myndigheterna (källornas 1.1–1.4). Text-id är källfilens namn, som i Demokrati.
+  - **Elevboken:** `elevbok-beslutsfattande-v4.md`, delkapitel 1: A–D och sist "Resonera – avsnitt I".
 
 ### Obeslutat (Regel 0 — fråga Joachim, gissa inte)
 1. **Böjningslistan i tema II:s Öva-lucktext** (`TEMAN.styrelseskick.bestamd` i `verktyg/md-till-uppgifter.js`): maktdelningen, enpartistaten, teokratin, censuren, konventionen, civila olydnaden, folkrörelsen, naturrätten. Preliminär tills Joachim bekräftar den.
@@ -224,7 +228,9 @@ Använd **flat naming** (samma som Geografi): `.elevbok-fraga-block`, `.begrepp-
 | `plattform/` | plattformens elevbok (moduler och `elevbok.css`); ändras i plattformen först, aldrig här | Fysikbok 0c26430 `plattform/`, byte för byte (2026-12-02) |
 | `demokrati/` | kapitlet Demokrati: `index.html` (kapitelindex) och avsnittssidorna `demokrati-och-diktatur/` (I) och `folkstyre-och-paverkan/` (II), var och en mallen ordagrant, `delkapitel.js`, texterna, `elevbok.html` och `data/fragor.json` | nytt (arbetsorder 2026-12-02) |
 | `kallor/demokrati/` | Joachims texter (avsnitt I: v3, enkel, fördjupning; avsnitt II: v2/v3, enkel, fördjupning) och elevböcker (v3, v4), ordagrant som de levererades | Joachim (Hämtade filer, 2026-12-02) |
-| `verktyg/md-till-delkapitel.js` | för in `kallor/demokrati/` i avsnittens texter, `data/fragor.json` och `elevbok.html`, och stoppar om en text inte står ordagrant | nytt (2026-12-02) |
+| `beslutsfattande/` | kapitlet Beslutsfattande: `index.html` (kapitelindex) och avsnittssidan `sveriges-styrelseskick/` (I), byggd som Demokratis | nytt (arbetsorder 2026-12-03) |
+| `kallor/beslutsfattande/` | Joachims texter (avsnitt I: v2, enkel, fördjupning) och elevbok (v4), ordagrant som de levererades | Joachim (Hämtade filer, 2026-12-03) |
+| `verktyg/md-till-delkapitel.js` | för in `kallor/demokrati/` och `kallor/beslutsfattande/` i avsnittens texter, `data/fragor.json` och `elevbok.html`, och stoppar om en text inte står ordagrant | nytt (2026-12-02; Beslutsfattande 2026-12-03) |
 
 Mallarna i `mall/nav-skal/` är referenser, inte sidor i boken: de pekar fortfarande på Geografis innehåll och sökvägar.
 

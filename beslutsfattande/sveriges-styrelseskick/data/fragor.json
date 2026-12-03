@@ -1,0 +1,186 @@
+{
+  "delkapitel": "sam-beslutsfattande-sveriges-styrelseskick",
+  "_kommentar": "Elevboken för avsnitt I Sveriges styrelseskick, skriven av verktyg/md-till-delkapitel.js ur kallor/beslutsfattande/elevbok-beslutsfattande-v4.md (bara \"Delkapitel 1\"). Delarna A–D är källans 1.1, 1.2, 1.3, 1.4 (Joachim 2026-12-02), Resonera sist. Frågetypen står först i frågetexten, ordagrant. Id:na är nycklarna för elevernas svar – byt dem aldrig.",
+  "avsnitt": [
+    {
+      "id": "a1_demokratier_kan_styras",
+      "nummer": 1,
+      "titel": "Demokratier kan styras på olika sätt",
+      "fragor": [
+        {
+          "id": "q_b1_a_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: monarki, republik, parlamentarism, presidentstyre."
+        },
+        {
+          "id": "q_b1_a_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv hur makten är fördelad i Sverige mellan folket, riksdagen, regeringen och myndigheterna."
+        },
+        {
+          "id": "q_b1_a_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv skillnaden mellan en enhetsstat och en förbundsstat. Ge ett exempel på varje."
+        },
+        {
+          "id": "q_b1_a_04",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för varför Sverige inte följer Montesquieus maktdelning helt."
+        }
+      ]
+    },
+    {
+      "id": "a2_riksdagen_och_valen",
+      "nummer": 2,
+      "titel": "Riksdagen och valen",
+      "fragor": [
+        {
+          "id": "q_b1_b_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: mandat, proportionellt valsystem, majoritetsval, utjämningsmandat, spärr, block, partipiska, politisk vilde."
+        },
+        {
+          "id": "q_b1_b_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv riksdagens fyra stora uppgifter."
+        },
+        {
+          "id": "q_b1_b_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vem som får rösta i riksdagsvalet."
+        },
+        {
+          "id": "q_b1_b_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vem som får rösta i kommun- och regionvalet."
+        },
+        {
+          "id": "q_b1_b_05",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv hur ett riksdagsval går till, från röstkort till räkning."
+        },
+        {
+          "id": "q_b1_b_06",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vilka partier som sitter i riksdagen och vilka block de bildar."
+        },
+        {
+          "id": "q_b1_b_07",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för skillnaden mellan proportionellt val och majoritetsval, och vad skillnaden får för följder."
+        },
+        {
+          "id": "q_b1_b_08",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur de 349 mandaten fördelas mellan valkretsar och partier, och varför det finns en fyraprocentsspärr."
+        },
+        {
+          "id": "q_b1_b_09",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur väl riksdagen speglar folket."
+        }
+      ]
+    },
+    {
+      "id": "a3_fran_forslag_till_beslut",
+      "nummer": 3,
+      "titel": "Från förslag till beslut",
+      "fragor": [
+        {
+          "id": "q_b1_c_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: proposition, motion, remiss, utskott, betänkande, statsbudget, budgetproposition."
+        },
+        {
+          "id": "q_b1_c_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad ett utskott gör."
+        },
+        {
+          "id": "q_b1_c_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad konstitutionsutskottet, KU, gör."
+        },
+        {
+          "id": "q_b1_c_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv skillnaden mellan överskott och underskott i statsbudgeten."
+        },
+        {
+          "id": "q_b1_c_05",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur ett lagförslag blir lag, steg för steg."
+        },
+        {
+          "id": "q_b1_c_06",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för varför det är svårare att ändra en grundlag än en vanlig lag."
+        },
+        {
+          "id": "q_b1_c_07",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur statsbudgeten beslutas och varför oppositionen lägger egna budgetförslag."
+        }
+      ]
+    },
+    {
+      "id": "a4_regeringen_och_myndigheterna",
+      "nummer": 4,
+      "titel": "Regeringen och myndigheterna",
+      "fragor": [
+        {
+          "id": "q_b1_d_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: negativ parlamentarism, minoritetsregering, koalitionsregering, misstroendeförklaring, opposition, departement, myndighet, ministerstyre, JO."
+        },
+        {
+          "id": "q_b1_d_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv regeringens uppgifter."
+        },
+        {
+          "id": "q_b1_d_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv hur Regeringskansliet är organiserat."
+        },
+        {
+          "id": "q_b1_d_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad en interpellation är."
+        },
+        {
+          "id": "q_b1_d_05",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad JO gör."
+        },
+        {
+          "id": "q_b1_d_06",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur en ny regering bildas efter ett val och vilken roll talmannen har. Använd regeringsbildningen 2026 som exempel."
+        },
+        {
+          "id": "q_b1_d_07",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur riksdagen kontrollerar regeringen."
+        },
+        {
+          "id": "q_b1_d_08",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur regeringen styr myndigheterna och varför ministerstyre är förbjudet."
+        }
+      ]
+    },
+    {
+      "id": "a5_resonera",
+      "nummer": 5,
+      "titel": "Resonera",
+      "fragor": [
+        {
+          "id": "q_b1_resonera_01",
+          "typ": "grund",
+          "fraga": "Är det bäst för Sverige med en majoritetsregering eller en minoritetsregering? Resonera kring för- och nackdelar och gör en avvägning."
+        }
+      ]
+    }
+  ]
+}

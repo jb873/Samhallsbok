@@ -16,7 +16,7 @@
 // Texten blir ett avsnitt med textens titel, och sist länken till Elevboken (motorns lank).
 // Allt annat i en källa (en lista i brödtexten, en okänd ##-rubrik) stoppar verktyget: det finns ingen regel för det.
 //
-// Elevboken (avsnittets elevbok, t.ex. elevbok-demokrati-v3.md, bara avsnittets del "## Delkapitel N: …"): ### 1.1 Titel blir delen A (motorns
+// Elevboken (avsnittets elevbok, t.ex. elevbok-demokrati-v4.md, bara avsnittets del "## Delkapitel N: …"): ### 1.1 Titel blir delen A (motorns
 // bokstav, textens titel), varje "**Typ:** fråga" en fråga med typen först i frågetexten, ordagrant ("Begrepp: Förklara
 // med egna ord: …"), och ### Resonera – delkapitel N den sista delen. Inledningen (texten före det första ##) står
 // ordagrant överst på elevbokssidan. Plattformens schema: typ "grund" (Leveransguiden DEL 3). Frågornas id är nycklarna
@@ -48,6 +48,17 @@ const AVSNITT = [
       { id: 'direkt-och-representativ-demokrati', fil: 'demokrati-2-2-direkt-och-representativ-demokrati', nr: '2.2', standard: 'v2' },
       { id: 'ideologier-och-partier', fil: 'demokrati-2-3-ideologier-och-partier', nr: '2.3' },
       { id: 'att-paverka-mellan-valen', fil: 'demokrati-2-4-att-paverka-mellan-valen', nr: '2.4' }
+    ] },
+  // Kapitlet Beslutsfattande, avsnitt I (arbetsorder 2026-12-03), byggt som Demokrati: Standard är v2 i alla fyra
+  // texterna; elevboken v4, delkapitel 1. Text-id är källfilens namn, som i Demokrati.
+  { mapp: 'beslutsfattande/sveriges-styrelseskick', kallor: 'kallor/beslutsfattande', del: 1, romersk: 'I',
+    delkapitelId: 'sam-beslutsfattande-sveriges-styrelseskick', titel: 'Sveriges styrelseskick', kapitel: 'Beslutsfattande',
+    elevbok: 'elevbok-beslutsfattande-v4.md', fragaPrefix: 'q_b1',
+    texter: [
+      { id: 'demokratier-kan-styras', fil: 'beslutsfattande-1-1-demokratier-kan-styras', nr: '1.1', standard: 'v2' },
+      { id: 'riksdagen-och-valen', fil: 'beslutsfattande-1-2-riksdagen-och-valen', nr: '1.2', standard: 'v2' },
+      { id: 'fran-forslag-till-beslut', fil: 'beslutsfattande-1-3-fran-forslag-till-beslut', nr: '1.3', standard: 'v2' },
+      { id: 'regeringen-och-myndigheterna', fil: 'beslutsfattande-1-4-regeringen-och-myndigheterna', nr: '1.4', standard: 'v2' }
     ] }
 ];
 // Standard är <namn>-v3.md, om inte texten anger en annan version (standard: 'v2')
@@ -102,12 +113,12 @@ function lasText(fil, niva, nr) {
   return { titel, karnpunkter, block, bilder, kallord };
 }
 
-function skrivNiva(niva, text, t, kalla) {
+function skrivNiva(niva, text, t, kalla, kapitel) {
   const b = [`{ typ: 'ruta', rubrik: '🎯 Kärnpunkter', punkter: [\n${t.karnpunkter.map(p => '          ' + q(p)).join(',\n')}\n        ] }`,
     ...t.block.map(x => `{ typ: '${x.typ}', text: ${q(x.text)} }`),
     `{ typ: 'lank', till: ['elevbok'] }`];
   return `/* ${text.nr} ${t.titel}, ${niva.namn} – skriven av verktyg/md-till-delkapitel.js ur ${kalla}. Ändra inte här: ändra
- * källan och kör verktyget. Källan är Joachims text, ordagrant (CLAUDE.md, Kapitlet Demokrati). */
+ * källan och kör verktyget. Källan är Joachims text, ordagrant (CLAUDE.md, Kapitlet ${kapitel}). */
 Bok.niva('${niva.id}', {
   avsnitt: [
     {
@@ -289,7 +300,7 @@ for (const a of AVSNITT) {
       if (titel && t.titel !== titel) stopp(`${kalla}: titeln "${t.titel}", på andra nivåer "${titel}"`);
       titel = titel || t.titel;
       t.bilder.forEach(b => bilder.push({ text: `${text.nr} ${niva.namn}`, rubrik: b.efter && b.efter.text, slag: b.slag, rad: b.text }));
-      const innehall = skrivNiva(niva, text, t, kalla), fil = path.join(ut, 'innehall', text.id, niva.id + '.js');
+      const innehall = skrivNiva(niva, text, t, kalla, a.kapitel), fil = path.join(ut, 'innehall', text.id, niva.id + '.js');
       provaOrdagrant(kalla, t.kallord, innehall);
       skrivna.push([fil, innehall]);
     }
