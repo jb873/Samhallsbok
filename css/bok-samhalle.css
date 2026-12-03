@@ -39,3 +39,13 @@ body {
 .niva-valjare .niva-knapp:hover { background-color: rgba(91, 47, 78, .1); }
 a.begrepp { text-decoration-color: rgba(91, 47, 78, .45); }
 .bok-lank, .bok-lank-sida { text-decoration-color: rgba(91, 47, 78, .45); }
+
+/* PILOT (Joachim 2026-12-03, bara samhällsboken): fliksidans topp trimmad – bara avsnittssidor med flikrad, inte
+ * temasidorna (flikar: false) eller elevbokssidan.
+ * 1. Den kursiva underrubriken under avsnittstiteln visas inte. Texten står kvar i delkapitel.js och i sidan (grinden
+ *    kräver den), så piloten tas bort genom att reglerna här tas bort.
+ * 2. Luften ovanför fliktexten är lika stor som luften under den, ner till understrecket (12 px vardera; förut 50 px
+ *    ovanför). bok.css: main.sida padding-top .5rem + .flikar-rad margin-top 2rem. */
+body:has(> main.sida > .flikar-rad:not([hidden])) > .hero-banner .subtitel { display: none; }
+.hero-banner + main.sida:has(> .flikar-rad:not([hidden])) { padding-top: 0; }
+.hero-banner + main.sida > .flikar-rad:not([hidden]) { margin-top: 2px; }
