@@ -318,6 +318,14 @@ a.resurs-kort:hover { background-color: #faf4e4; transform: translateY(-1px); }
   font-family: var(--rubrik); font-size: 13px; line-height: 1.2; text-align: center; opacity: .75;
 }
 .las-knapp.bok-innehall { border-color: transparent; opacity: .55; }
+/* Ladda ned PDF (PILOT, Joachim 2026-12-04, bara Samhälles motorkopia): under Innehåll och i samma stil; på mobilen i
+   Innehållspanelen (bok.js: laddaNedPdf). Bara i läsboken: i Öva och Nationella prov är knappen dold. */
+.las-knapp.bok-pdf { border-color: transparent; opacity: .55; }
+.las-knapp[hidden], .meny-pdf[hidden] { display: none; }
+.las-knapp[disabled] { cursor: progress; }
+.meny-pdf { margin: 1em 0 0; }
+.meny-pdf .las-x { margin-right: .35em; }
+.bokapp:not(.smal) .meny-pdf { display: none; }
 .las-knapp:hover { opacity: 1; background: rgba(232, 227, 213, .08); }
 .las-x { font-family: var(--text); font-size: 17px; line-height: 1; }
 .las-botten { display: flex; flex-direction: column; align-items: center; gap: 10px; }

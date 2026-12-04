@@ -43,6 +43,8 @@
   const UPPSLAG_MIN_B = 760, UPPSLAG_MIN_H = 480, UPPSLAG_MIN_KVOT = 1.2;
   const MARGINAL = 88, PAD = 8;               // bredvid boken: pilarna och de tysta reglagen
   const MOBIL = '(max-width: 599px)';         // samma gräns som i bok.css
+  // PILOT (Joachim 2026-12-04, bara Samhälles motorkopia): "Ladda ned PDF" – filerna i bokskal/pdf/, bredvid motorn
+  const MOTOR_BAS = ((document.currentScript && document.currentScript.src) || '').replace(/[^/]*$/, '');
   // Kontrolläget mäter alltid målskärmen, oavsett vilken dator det körs på.
   const MALSKARMAR = [['Chromebook i fönstret', 1366, 633], ['Chromebook i helskärm', 1366, 768]];
   // Ett svep som börjar här bläddrar inte (fält och sådant som eleven drar i). Ett svep över en knapp bläddrar,
@@ -2117,6 +2119,10 @@
     const innehallKnapp = klass => h('button', { type: 'button', class: klass + ' bok-innehall', 'aria-haspopup': 'dialog',
       onclick: oppnaMeny }, h('span', { class: 'las-x', 'aria-hidden': 'true' }, '☰'), 'Innehåll');
     ui.innehall = [innehallKnapp('las-knapp'), innehallKnapp('knapp')];
+    // Ladda ned PDF (PILOT 2026-12-04): på datorn under Innehåll, på mobilen i Innehållspanelen; bara i läsboken
+    const pdfKnapp = klass => h('button', { type: 'button', class: klass + ' bok-pdf', title: 'Ladda ned avsnittet som PDF',
+      onclick: e => laddaNedPdf(e.currentTarget) }, h('span', { class: 'las-x', 'aria-hidden': 'true' }, '↓'), 'Ladda ned PDF');
+    ui.pdf = [pdfKnapp('las-knapp'), h('p', { class: 'meny-pdf' }, pdfKnapp('stang'))];
 
     ui.menyLista = h('nav', { 'aria-label': 'Innehåll' });
     ui.val = [
@@ -2131,7 +2137,7 @@
       h('div', { class: 'meny-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Innehåll' },
         h('div', { class: 'meny-huvud' }, h('h2', null, 'Innehåll'),
           h('button', { type: 'button', class: 'stang', onclick: () => stangMeny() }, 'Stäng')),
-        ui.menyLista,
+        ui.menyLista, ui.pdf[1],
         h('section', { class: 'installningar' },
           h('h3', null, 'Bladvändning'), ui.val[0],
           h('h3', null, 'Boken öppnas'), ui.val[1],
@@ -2152,7 +2158,7 @@
     ui.lasRemsa = h('div', { class: 'las-remsa las-reglage', 'aria-hidden': 'true' });
     ui.lasHoger = h('div', { class: 'las-kolumn las-hoger las-reglage' });     // nivåknappen
     ui.lasVanster = h('div', { class: 'las-kolumn las-vanster las-reglage' },
-      h('div', { class: 'las-topp' }, stangKnapp('las-knapp'), ui.innehall[0]),
+      h('div', { class: 'las-topp' }, stangKnapp('las-knapp'), ui.innehall[0], ui.pdf[0]),
       h('div', { class: 'las-botten' }, ui.chipar[1], ui.lasSidtext));
     ui.scenRam = h('div', { class: 'scen-ram' }, ui.scen, ui.pilBak, ui.pilFram, ui.lasVanster, ui.lasHoger, ui.lasRemsa);
     // Mobil: en list överst (Stäng, nivå, Innehåll) och bläddring längst ner.
@@ -2244,6 +2250,7 @@
 
   function ritaNivaval() {
     ui.niva.style.display = ddFor(textId) ? 'none' : '';       // en fristående bok har bara en nivå: ingen nivåväljare
+    ui.pdf.forEach(e => { e.hidden = !pdfBocker().length; });   // Ladda ned PDF: bara i läsboken (PILOT 2026-12-04)
     ui.nivaKnapp.replaceChildren(h('span', null, nivaNamn(nivaId)), h('span', { class: 'niva-pil', 'aria-hidden': 'true' }, '▾'));
     ui.nivaKnapp.setAttribute('aria-label', `Nivå: ${nivaNamn(nivaId)}. Byt nivå`);
     ui.nivaLista.replaceChildren(...info.nivaer.map(n => {
@@ -2350,6 +2357,102 @@
       s.onerror = () => { anmal(`${fil} saknas – varje nivå har en fil, också en tom`); ok(); };
       document.head.append(s);
     });
+  }
+
+  /* ---------- Ladda ned PDF (PILOT, Joachim 2026-12-04, bara Samhälles motorkopia) ----------
+     Avsnittet eleven är i, som ett dokument: linjärt, med ett riktigt textlager i läsordning (inte bokens uppslag).
+     Bara läsboken: på en avsnittssida texterna A–D på den nivå eleven läser, i ordning; på en temasida (Inför
+     slutprovet) Läsa-boken – alla Läsa-böcker i ordning där temat har flera. Inte Öva, Nationella prov eller elevboken:
+     en bok med övningar (blocktypen uppgift) har ingen knapp. Filnamnet: "<ämne> – <avsnittets titel>.pdf"; nivån står
+     under titeln i PDF:en. Modellen byggs här ur samma data som boken; bokskal/pdf/pdf.js sätter den med jsPDF
+     (bokskal/pdf/jspdf.umd.min.js, MIT) och typsnitten i bokskal/pdf/typsnitt-pdf.js. Filerna laddas vid första trycket. */
+  const harUppgifter = (t, n) => { const d = nivadata[bokNyckel(t, n)];
+    return !!d && d.avsnitt.some(a => (a.block || []).concat(...(a.sidor || []).map(x => x.block || [])).some(b => b && b.typ === 'uppgift')); };
+  function pdfBocker() {
+    const ex = extraFor(textId);
+    if (!ex) return texter().map((t, i) => ({ t: t.id, n: nivaId, titel: t.titel, bokstav: info.texter ? String.fromCharCode(65 + i) : '' }))
+      .filter(b => b.n && harInnehall(b.n, b.t));
+    if (ex.slag.lista !== 'repetitionsbocker' || harUppgifter(textId, ex.slag.niva.id)) return [];
+    return fristaende().filter(d => d.slag.lista === 'repetitionsbocker' && harInnehall(d.slag.niva.id, d.t) && !harUppgifter(d.t, d.slag.niva.id))
+      .map(d => ({ t: d.t, n: d.slag.niva.id, titel: d.titel, lasa: true }));
+  }
+  // Ett block i dokumentet (bokskal/pdf/pdf.js: modellen). Länkar, sidbrytningar och övningar står inte där.
+  function pdfPost(b) {
+    if (!b) return null;
+    if (b.typ === 'rubrik') return { typ: 'h3', text: b.text };
+    if (b.typ === 'underrubrik') return { typ: 'h4', text: b.text };
+    if (b.typ === 'text') return { typ: 'p', text: b.text };
+    if (b.typ === 'punkter' || b.typ === 'numrerad') return { typ: b.typ === 'punkter' ? 'ul' : 'ol', punkter: b.punkter || [] };
+    if (b.typ === 'ruta') return { typ: 'ruta', rubrik: b.rubrik, text: b.text, punkter: b.punkter };
+    if (b.typ === 'rader') return (b.rader || []).map(r => ({ typ: 'p', text: r }));
+    if (b.typ === 'exempel') return { typ: 'ruta', rubrik: 'Exempel: ' + (b.rubrik || ''), _rader: (b.stycken || [b.rader || []]).flat() };
+    if (b.typ === 'prova') return { typ: 'ruta', rubrik: 'Prova själv', _rader: b.rader || [] };
+    if (b.typ === 'jamforelse') return (b.kolumner || []).map(k => ({ typ: 'ruta', rubrik: k.rubrik, punkter: k.punkter }));
+    if (b.typ === 'tabell') return (b.rader || []).map(r => ({ typ: 'p', text: r.join(' – ') })).concat(b.fotnot ? [{ typ: 'p', text: b.fotnot }] : []);
+    if (b.typ === 'formel') return { typ: 'p', text: b.uttryck + (typeof b.forklaring === 'string' ? ' – ' + b.forklaring : '') };
+    if (b.typ === 'figur') return { typ: 'figur', b };
+    return null;
+  }
+  function pdfModell() {
+    const ex = extraFor(textId), bocker = pdfBocker(), flera = bocker.length > 1;
+    const delar = bocker.map(b => {
+      const rubrik = b.lasa ? (flera ? b.titel.replace(/^Läsa:\s*/, '') : null) : ([b.bokstav, b.titel].filter(Boolean).join(' ') || null);
+      const innehall = [];
+      nivadata[bokNyckel(b.t, b.n)].avsnitt.forEach(a => {
+        if (a.titel && !(rubrik && a.titel === b.titel)) innehall.push({ typ: 'h2', text: a.titel });
+        const block = Array.isArray(a.block) ? a.block
+          : (a.sidor || []).flatMap(x => (x.titel ? [{ typ: 'rubrik', text: x.titel }] : []).concat(x.block || []));
+        block.forEach(x => [].concat(pdfPost(x) || []).forEach(p => {
+          if (p._rader) { innehall.push({ typ: 'ruta', rubrik: p.rubrik }); p._rader.forEach(r => innehall.push({ typ: 'p', text: r })); }
+          // (en repetitionsbok: avsnitt utan påståenderubrik har avsnittets namn som första rubrik – den står en gång)
+          else if (!(p.typ === 'h3' && innehall.length && innehall[innehall.length - 1].typ === 'h2' && innehall[innehall.length - 1].text === p.text)) innehall.push(p);
+        }));
+      });
+      return { rubrik, nySida: !!rubrik, innehall };
+    });
+    const amne = info.amne || '';
+    return { titel: info.titel, filnamn: [amne, info.titel].filter(Boolean).join(' – ').replace(/[\\/:*?"<>|]/g, '') + '.pdf',
+      overrad: [info.overrad, info.nummer && 'Avsnitt ' + romersk(info.nummer)].filter(Boolean).join(' · '),
+      niva: ex ? null : 'Nivå: ' + nivaNamn(nivaId), delar };
+  }
+  // En figur som bild (PNG), med beskrivningen som text under; går det inte står bara beskrivningen
+  function pdfFigur(b) {
+    const f = figurer[b.namn], r = f ? f(b) : null, svg = r && (typeof r === 'string' ? r : r.svg);
+    const beskrivning = b.beskrivning || (r && r.beskrivning) || null, bildtext = b.bildtext || null;
+    const utan = () => ({ typ: 'bild', src: null, beskrivning, bildtext, _text: true });
+    if (!svg && typeof b.bild !== 'string') return Promise.resolve(utan());
+    return new Promise(ok => {
+      const img = new Image();
+      img.onload = () => {
+        const bredd = img.naturalWidth || 800, hojd = img.naturalHeight || 500, k = Math.max(1, 1600 / bredd);
+        const c = h('canvas', { width: Math.round(bredd * k), height: Math.round(hojd * k) }), x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        try { ok({ typ: 'bild', src: c.toDataURL('image/png'), bredd, hojd, beskrivning, bildtext }); } catch (e) { ok(utan()); }
+      };
+      img.onerror = () => ok(utan());
+      img.src = svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(/xmlns=/.test(svg) ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')) : b.bild;
+    });
+  }
+  let pdfFiler = null;
+  const laddaSkript = src => new Promise((ok, fel) => { const s = h('script', { src }); s.onload = ok; s.onerror = () => fel(new Error(src + ' saknas')); document.head.append(s); });
+  async function laddaNedPdf(knapp) {
+    if (knapp.disabled) return;
+    knapp.disabled = true; knapp.setAttribute('aria-busy', 'true');
+    ui.meddela.textContent = 'PDF:en görs …';
+    try {
+      pdfFiler = pdfFiler || Promise.all(['pdf/jspdf.umd.min.js', 'pdf/typsnitt-pdf.js', 'pdf/pdf.js'].map(x => laddaSkript(MOTOR_BAS + x)));
+      await pdfFiler;
+      const m = pdfModell();
+      for (const d of m.delar) d.innehall = await Promise.all(d.innehall.map(p => p.typ === 'figur' ? pdfFigur(p.b) : p));
+      m.delar.forEach(d => { d.innehall = d.innehall.flatMap(p => p._text ? [p.bildtext && { typ: 'p', text: p.bildtext }, p.beskrivning && { typ: 'p', text: p.beskrivning }].filter(Boolean) : [p]); });
+      window.BokPdf.skapa(m).save(m.filnamn);
+      ui.meddela.textContent = 'PDF:en är nedladdad: ' + m.filnamn;
+    } catch (e) {
+      pdfFiler = null;
+      console.warn('Bok: PDF:en kunde inte göras –', e);
+      ui.meddela.textContent = 'Det gick inte att göra PDF:en.';
+    }
+    knapp.disabled = false; knapp.removeAttribute('aria-busy');
   }
 
   /* ---------- Kontrolläget: ?kontroll i adressen ---------- */
@@ -2594,6 +2697,7 @@
     blocktyp(namn, fn) { blocktyper[namn] = fn; },
     uppgiftRattning,                                 // övningarnas rättning (ren funktion), för grinden
     kopieraTillAI,                                   // AI-återkopplingen (PILOT 2026-12-04: också elevbokens AI-hjälp)
+    pdfModell: () => info ? pdfModell() : null,      // Ladda ned PDF (PILOT 2026-12-04): avsnittet som dokumentets modell
     figur(namn, fn) { figurer[namn] = fn; },
     illustration(namn, fn) { illustrationer[namn] = fn; },
     get sida() { return nr; },
