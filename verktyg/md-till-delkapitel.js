@@ -136,18 +136,19 @@ ${b.map(x => '        ' + x).join(',\n')}
 function lasElevbok(fil, a, titlar) {
   const namn = path.basename(fil), rader = las(fil).split('\n');
   const inledning = [], delar = [];
-  let i = 0, iDel = false, akt = null, stycke = [];
+  let i = 0, iDel = false, forbiInledning = false, akt = null, stycke = [];
   for (; i < rader.length; i++) {
     const t = rader[i].trim();
     let m;
     if (/^# /.test(t)) continue;
     if ((m = t.match(/^## (.+)$/))) {
       if (iDel) break;                                   // nästa delkapitel: klart
+      forbiInledning = true;                             // inledningen slutar vid det första ##, vilket delkapitel det än är
       iDel = m[1].trim().startsWith(`Delkapitel ${a.del}:`);
       if (iDel && m[1].trim() !== `Delkapitel ${a.del}: ${a.titel}`) stopp(`${namn}: "${m[1]}" – väntade "Delkapitel ${a.del}: ${a.titel}"`);
       continue;
     }
-    if (!delar.length && !iDel && !akt) {                // inledningen: före det första ##
+    if (!forbiInledning) {                               // inledningen: före det första ##
       if (!t) { if (stycke.length) inledning.push({ typ: 'p', text: stycke.join(' ') }); stycke = []; continue; }
       if ((m = t.match(/^- (.+)$/))) {
         if (stycke.length) inledning.push({ typ: 'p', text: stycke.join(' ') }); stycke = [];

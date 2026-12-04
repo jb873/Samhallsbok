@@ -5,9 +5,10 @@
  * frågeblock (.elevbok-fraga-block) – samma element, med textrutan och dess sparning – till ett eget blad i en bok
  * som ser ut som läsboken: en fråga per blad, frågan överst och skrivytan som fyller resten av bladet och rullar
  * inom bladet (svaret flödar aldrig till nästa blad).
- *   - Uppslag (v2): två blad som läsbokens uppslag, med motorns mått (bokskal/bok.js: geometri). Inledningen (ur
- *     sidan, ordagrant, med delarna som innehåll) står ensam som omslaget, sedan fråga 1–2, 3–4 … löpande genom
- *     delarna; vid ett udda antal är den sista högersidan tom, som i läsboken. Delen står i sidhuvudet på varje blad.
+ *   - Uppslag (v2): två blad som läsbokens uppslag, med motorns mått (bokskal/bok.js: geometri). Först
+ *     inledningsuppslaget (Joachim 2026-12-04): till vänster titeln och inledningen (ur sidan, ordagrant), till höger
+ *     delarna som innehåll; sedan fråga 1–2, 3–4 … löpande genom delarna; vid ett udda antal är den sista högersidan
+ *     tom, som i läsboken. Delen står i sidhuvudet på varje frågeblad.
  *     Ryms inget uppslag (motorns gränser, t.ex. i fliken) står en fråga per sida; mobilen: en fråga per skärm.
  *   - Innehåll · frågor (som läsbokens Innehåll, öppnas på begäran): frågorna per del, med nummer och början av
  *     frågan; klick hoppar dit, de frågor som syns är markerade.
@@ -39,8 +40,8 @@
     return e;
   }
 
-  // sidor: frågorna; blad: bokens blad (0 = inledningen, k = fråga k); nr: bladet eleven är vid
-  var sidor = [], delar = [], blad = [], nr = 0, uppslag = false, ui = {};
+  // sidor: frågorna; blad: bokens blad (0 = inledningen, 1 = innehållet, FORE - 1 + k = fråga k); nr: bladet eleven är vid
+  var FORE = 2, sidor = [], delar = [], blad = [], nr = 0, uppslag = false, ui = {};
 
   // Plattformen ritar frågorna efter fetch: vänta tills varje del har sina frågor (eller ett fel)
   function vantaPaFragor(klar) {
@@ -102,22 +103,26 @@
       delar.push(del);
       // Under delen på sidan: en knapp som öppnar boken vid delens första fråga (egna frågor står kvar här)
       rubrik.after(h('p', { klass: 'eb-oppna-rad' },
-        h('button', { type: 'button', klass: 'eb-oppna', onclick: function () { oppna(sidor.indexOf(del.sidor[0]) + 1); } },
+        h('button', { type: 'button', klass: 'eb-oppna', onclick: function () { oppna(sidor.indexOf(del.sidor[0]) + FORE); } },
           'Frågorna i boken', h('span', { 'aria-hidden': 'true', text: ' →' }))));
     });
     if (!sidor.length) return false;
 
-    // Bladet 0: inledningen ordagrant (kopia ur sidan) och delarna som innehåll – på ett uppslag ensamt, som omslaget
+    // Inledningsuppslaget (Joachim 2026-12-04): bladet 1 (vänster) titeln och inledningen ordagrant (kopia ur sidan),
+    // bladet 2 (höger) delarna som innehåll, med sidnummer
     var inl = document.querySelector('.elevbok-inledning');
     var forsta = h('article', { klass: 'sida eb-sida eb-forsta', 'data-nr': 1 },
       sidhuvud(h('span', { text: 'Elevboken' }), '1'),
       h('div', { klass: 'sidinnehall' },
         h('div', { klass: 'titelblock' }, overrad && h('p', { klass: 'overrad', text: overrad }),
           h('h1', { klass: 'boktitel', text: 'Elevboken' })),
-        inl && h('div', { klass: 'eb-inledning' }, [].slice.call(inl.childNodes).map(function (n) { return n.cloneNode(true); })),
+        inl && h('div', { klass: 'eb-inledning' }, [].slice.call(inl.childNodes).map(function (n) { return n.cloneNode(true); }))));
+    var innehall = h('article', { klass: 'sida eb-sida eb-innehall', 'data-nr': 2 },
+      sidhuvud(h('span', { text: 'Elevboken' }), '2'),
+      h('div', { klass: 'sidinnehall' },
         h('h2', { klass: 'innehall-rubrik', text: 'Innehåll' }),
         h('ol', { klass: 'toc' }, delar.map(function (d) {
-          var s = sidor.indexOf(d.sidor[0]) + 1;
+          var s = sidor.indexOf(d.sidor[0]) + FORE;
           return h('li', null, h('button', { type: 'button', klass: 'toc-knapp toc-a', onclick: function () { ga(s); } },
             h('span', { klass: 'toc-nr', text: d.bokstav }), h('span', { klass: 'toc-titel', text: d.titel }),
             h('span', { klass: 'toc-prickar', 'aria-hidden': 'true' }), h('span', { klass: 'toc-sida', text: String(s + 1) })));
@@ -125,10 +130,10 @@
 
     // Ett blad per fråga: sidhuvudet med delen och sidnumret, ✦ AI-hjälp i linje med frågan, sedan frågeblocket
     // (flyttat, inte kopierat)
-    blad = [forsta].concat(sidor.map(function (s, i) {
+    blad = [forsta, innehall].concat(sidor.map(function (s, i) {
       var namn = h('span', null, s.del.bokstav && h('span', { klass: 'nr', text: s.del.bokstav + ' · ' }), s.del.titel);
       s.block.insertBefore(aiKnapp(s), s.block.querySelector('.elevbok-fraga-titel'));
-      var a = h('article', { klass: 'sida eb-sida eb-fragesida', 'data-nr': i + 2 }, sidhuvud(namn, String(i + 2)),
+      var a = h('article', { klass: 'sida eb-sida eb-fragesida', 'data-nr': i + FORE + 1 }, sidhuvud(namn, String(i + FORE + 1)),
         h('div', { klass: 'sidinnehall' }, s.block));
       s.el = a;
       return a;
@@ -143,10 +148,9 @@
       return h('button', { type: 'button', klass: klass + ' bok-innehall', 'aria-haspopup': 'dialog', onclick: oppnaMeny },
         h('span', { klass: 'las-x', 'aria-hidden': 'true', text: '☰' }), 'Innehåll');
     }
-    // Uppslaget: alla blad i ordning (de som inte syns är dolda), med bordet före omslaget och den tomma högersidan sist
-    ui.bord = h('div', { klass: 'sida vanstersida fore-omslag', 'aria-hidden': 'true', hidden: true });
+    // Uppslaget: alla blad i ordning (de som inte syns är dolda), med den tomma högersidan sist
     ui.tom = h('div', { klass: 'sida hogersida tom-sida', 'aria-hidden': 'true', hidden: true });
-    ui.uppslag = h('div', { klass: 'uppslag' }, ui.bord, blad, ui.tom);
+    ui.uppslag = h('div', { klass: 'uppslag' }, blad, ui.tom);
     ui.scen = h('div', { klass: 'scen eb-scen', tabindex: '-1' }, ui.uppslag);
     ui.bak = h('button', { type: 'button', klass: 'sidpil sidpil-bak', 'aria-label': 'Föregående', text: '‹', onclick: function () { bladdra(-1); } });
     ui.fram = h('button', { type: 'button', klass: 'sidpil sidpil-fram', 'aria-label': 'Nästa', text: '›', onclick: function () { bladdra(1); } });
@@ -193,25 +197,24 @@
     ui.scen.style.setProperty('--fs', fs.toFixed(2) + 'px');
   }
 
-  // Bladen som syns vid bladet n: på ett uppslag omslaget ensamt, sedan 1–2, 3–4 …; annars bara n
+  // Bladen som syns vid bladet n: på ett uppslag inledningen och innehållet, sedan frågorna 1–2, 3–4 …; annars bara n
   function synliga(n) {
-    if (!uppslag || n === 0) return [n];
-    var v = n % 2 ? n : n - 1;
+    if (!uppslag) return [n];
+    var v = n - n % 2;
     return v + 1 < blad.length ? [v, v + 1] : [v];
   }
 
   function visa() {
-    var vis = synliga(nr), smal = ui.app.classList.contains('smal'), omslag = uppslag && vis[0] === 0;
-    ui.uppslag.className = 'uppslag ' + (uppslag ? 'ar-uppslag' : 'ar-enkel') + (smal ? ' smal' : '') + (omslag ? ' med-omslag' : '');
+    var vis = synliga(nr), smal = ui.app.classList.contains('smal');
+    ui.uppslag.className = 'uppslag ' + (uppslag ? 'ar-uppslag' : 'ar-enkel') + (smal ? ' smal' : '');
     blad.forEach(function (b, i) {
       var k = vis.indexOf(i);
       b.hidden = k < 0;
-      b.classList.toggle('vanstersida', uppslag && k === 0 && i !== 0);
-      b.classList.toggle('hogersida', uppslag && (k === 1 || (k === 0 && i === 0)));
+      b.classList.toggle('vanstersida', uppslag && k === 0);
+      b.classList.toggle('hogersida', uppslag && k === 1);
     });
-    ui.bord.hidden = !omslag;
-    ui.tom.hidden = !(uppslag && !omslag && vis.length === 1);
-    var fragor = vis.filter(function (i) { return i > 0; });
+    ui.tom.hidden = !(uppslag && vis.length === 1);
+    var fragor = vis.filter(function (i) { return i >= FORE; }).map(function (i) { return i - FORE + 1; });
     var text = !fragor.length ? 'Inledning' : 'Fråga ' + fragor.join('–') + ' av ' + sidor.length;
     ui.sidtext.textContent = text;
     ui.mobilText.textContent = text;
@@ -247,12 +250,12 @@
   function oppnaMeny() {
     var vis = synliga(nr);
     ui.toc.replaceChildren.apply(ui.toc, delar.map(function (d) {
-      var forsta = sidor.indexOf(d.sidor[0]) + 1;
+      var forsta = sidor.indexOf(d.sidor[0]) + FORE;
       return h('li', null,
         h('button', { type: 'button', klass: 'toc-knapp toc-a', onclick: function () { stangMeny(false); ga(forsta); } },
           h('span', { klass: 'toc-nr', text: d.bokstav }), h('span', { klass: 'toc-titel', text: d.titel })),
         h('ol', { klass: 'eb-toc-fragor' }, d.sidor.map(function (s) {
-          var n = sidor.indexOf(s) + 1;
+          var n = sidor.indexOf(s) + FORE;
           return h('li', null, h('button', { type: 'button', klass: 'toc-knapp eb-toc-fraga', 'aria-current': vis.indexOf(n) >= 0 ? 'page' : false,
             onclick: function () { stangMeny(false); ga(n); } },
             h('span', { klass: 'toc-nr', text: s.nr }), h('span', { klass: 'toc-titel', text: s.etikett }),
@@ -285,7 +288,7 @@
       // #fråge-id (t.ex. från självskattningen): boken öppnas vid frågan; annars vid inledningen
       var mal = location.hash && document.getElementById(location.hash.slice(1));
       var vid = mal && sidor.filter(function (s) { return s.block === mal; })[0];
-      oppna(vid ? sidor.indexOf(vid) + 1 : 0);
+      oppna(vid ? sidor.indexOf(vid) + FORE : 0);
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

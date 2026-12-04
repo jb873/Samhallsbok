@@ -6,16 +6,13 @@
 /* Medan boken är öppen rullar inte sidan bakom den */
 html.eb-oppen, html.eb-oppen body { overflow: hidden; }
 
-/* Bladen: läsbokens uppslag (bok.css: .uppslag, .vanstersida, .hogersida, .tom-sida, .fore-omslag); de blad som inte
-   syns är dolda. Inledningen står ensam som omslaget: där har uppslaget ingen skugga, så bladet får den själv. */
+/* Bladen: läsbokens uppslag (bok.css: .uppslag, .vanstersida, .hogersida, .tom-sida); de blad som inte syns är dolda */
 .eb-bok .sida[hidden] { display: none; }
-.eb-bok .uppslag.med-omslag > .eb-forsta { border-radius: 3px; box-shadow: 0 12px 34px rgba(0, 0, 0, .38); }
 
-/* Sida 1: inledningen och delarna */
+/* Inledningsuppslaget (Joachim 2026-12-04): sida 1 titeln och inledningen, sida 2 delarna som innehåll */
 .eb-bok .eb-inledning { font-size: .9em; }
 .eb-bok .eb-inledning ul { margin: 0 0 .55em; padding-left: 1.2em; }
 .eb-bok .eb-inledning li { margin: 0 0 .2em; }
-.eb-bok .innehall-rubrik { margin-top: .9em; }
 
 /* En frågesida: frågan överst i fetstil, skrivytan fyller resten av sidan och rullar inom sidan */
 .eb-fragesida .sidinnehall { display: flex; flex-direction: column; overflow: hidden; }
