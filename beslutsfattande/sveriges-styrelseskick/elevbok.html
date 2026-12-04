@@ -5,7 +5,8 @@
      SKRIVEN AV verktyg/md-till-delkapitel.js ur kallor/beslutsfattande/elevbok-beslutsfattande-v4.md – ändra inte här. Inledningen ordagrant
      överst, sedan delarna A–D (källans 1.1–1.2–1.3–1.4) och sist Resonera. Fliken Elevboken och länken
      inifrån boken öppnar sidan inbäddad (?embed=1): då visas inte bannern. Svaren sparas under prefixet sam-elev-.
-     PILOT (2026-12-03): js/elevbok-bok.js visar frågorna i läsbokens bokformat, en sida per fråga. -->
+     PILOT (2026-12-03, v2 2026-12-04): js/elevbok-bok.js visar frågorna i läsbokens bokformat, uppslag med en fråga
+     per blad och ✦ AI-hjälp vid frågan. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -94,7 +95,9 @@
 <script src="../../plattform/js/egna-fragor.js" defer></script>
 <script src="../../plattform/js/avsnitt-elevbok.js" defer></script>
 <script src="../../plattform/js/elevdata-overforing.js" defer></script>
-<!-- PILOT (Joachim 2026-12-03): elevboken i läsbokens bokformat, en sida per fråga (js/elevbok-bok.js) -->
+<!-- PILOT (Joachim 2026-12-03, v2 2026-12-04): elevboken i läsbokens bokformat, uppslag med en fråga per blad
+     (js/elevbok-bok.js); motorn laddas för AI-återkopplingen (Bok.kopieraTillAI), den bygger ingen bok här -->
+<script src="../../bokskal/bok.js" defer></script>
 <script src="../../js/elevbok-bok.js" defer></script>
 <script>
   // Spara mitt arbete / Ladda från fil: bara samhällets nycklar för det här avsnittet

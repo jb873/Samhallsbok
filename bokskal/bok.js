@@ -566,6 +566,19 @@
     if (!v2.trim()) return v1;
     return v1.trim() ? v1.replace(/\s+$/, '') + '\n' + v2.replace(/^\s+/, '') : v2;
   };
+  // AI-återkopplingen: mallen med elevens svar i platshållarens ställe, kopierad till urklippet (med en reserv där
+  // urklippet inte går att nå). Svarar true om det gick. Samma funktion för den öppna uppgiftens knapp och – PILOT
+  // (Joachim 2026-12-04, bara Samhälles motorkopia) – elevbokens "✦ AI-hjälp" (Bok.kopieraTillAI, js/elevbok-bok.js).
+  async function kopieraTillAI(prompt, platshallare, svar) {
+    const text = uppgiftRattning.text(prompt, platshallare, svar);
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const t = h('textarea', { style: 'position:fixed;top:0;left:0;opacity:0' }); t.value = text; document.body.append(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      t.remove();
+    }
+    return ok;
+  }
   blocktyper.uppgiftssvar = (d, ctx) => {
     const del = d.svarsdel || 0;
     const fid = 'upg-svar-' + ctx.blockId, svar = h('textarea', { class: 'upg-svar', id: fid, rows: '7', spellcheck: 'true' });
@@ -576,13 +589,7 @@
     if (del === 1) return h('div', { class: 'upg-ai upg-svardel upg-svardel-1' }, h('label', { class: 'upg-ai-etikett', for: fid }, 'Ditt svar'), svar);
     const kvitto = h('span', { class: 'upg-kopierat', 'aria-live': 'polite' }), knapp = h('button', { type: 'button', class: 'upg-kopiera' }, 'Kopiera till AI-återkoppling');
     knapp.addEventListener('click', async () => {
-      const text = uppgiftRattning.text(d.prompt, d.platshallare, del === 2 ? helaSvaret(d.falt) : svar.value);
-      let ok = false;
-      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
-        const t = h('textarea', { style: 'position:fixed;top:0;left:0;opacity:0' }); t.value = text; document.body.append(t); t.select();
-        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
-        t.remove();
-      }
+      const ok = await kopieraTillAI(d.prompt, d.platshallare, del === 2 ? helaSvaret(d.falt) : svar.value);
       kvitto.textContent = ok ? 'Kopierat ✓' : 'Det gick inte att kopiera.'; kvitto.classList.toggle('fel', !ok);
       setTimeout(() => { kvitto.textContent = ''; }, 2500);
     });
@@ -2586,6 +2593,7 @@
     },
     blocktyp(namn, fn) { blocktyper[namn] = fn; },
     uppgiftRattning,                                 // övningarnas rättning (ren funktion), för grinden
+    kopieraTillAI,                                   // AI-återkopplingen (PILOT 2026-12-04: också elevbokens AI-hjälp)
     figur(namn, fn) { figurer[namn] = fn; },
     illustration(namn, fn) { illustrationer[namn] = fn; },
     get sida() { return nr; },

@@ -1,4 +1,4 @@
-/* elevbok-bok.css – PILOT (Joachim 2026-12-03, bara samhällsboken): elevboken i läsbokens bokformat (js/elevbok-bok.js).
+/* elevbok-bok.css – PILOT (Joachim 2026-12-03, v2 uppslag och AI-hjälp 2026-12-04; bara samhällsboken): elevboken i läsbokens bokformat (js/elevbok-bok.js).
  * Läsbokens klasser (bokskal/bok.css: .bokapp, .scen, .sida, .sidhuvud, .sidinnehall, .sidpil, .las-knapp, .meny,
  * .toc) ger utseendet; här står bara det som är elevbokens. Allt är avgränsat till .eb-bok (boken) och .eb-oppna
  * (knappen på sidan), så att läsboken och plattformens elevbok i övrigt är oförändrade. */
@@ -6,10 +6,10 @@
 /* Medan boken är öppen rullar inte sidan bakom den */
 html.eb-oppen, html.eb-oppen body { overflow: hidden; }
 
-/* Sidan: en enkelsida i mitten, som läsbokens enkelsida */
-.eb-bok .sida { border-radius: 3px; box-shadow: 0 12px 34px rgba(0, 0, 0, .38); }
-.eb-bok.smal .sida { border-radius: 0; box-shadow: none; }
+/* Bladen: läsbokens uppslag (bok.css: .uppslag, .vanstersida, .hogersida, .tom-sida, .fore-omslag); de blad som inte
+   syns är dolda. Inledningen står ensam som omslaget: där har uppslaget ingen skugga, så bladet får den själv. */
 .eb-bok .sida[hidden] { display: none; }
+.eb-bok .uppslag.med-omslag > .eb-forsta { border-radius: 3px; box-shadow: 0 12px 34px rgba(0, 0, 0, .38); }
 
 /* Sida 1: inledningen och delarna */
 .eb-bok .eb-inledning { font-size: .9em; }
@@ -19,10 +19,14 @@ html.eb-oppen, html.eb-oppen body { overflow: hidden; }
 
 /* En frågesida: frågan överst i fetstil, skrivytan fyller resten av sidan och rullar inom sidan */
 .eb-fragesida .sidinnehall { display: flex; flex-direction: column; overflow: hidden; }
-.eb-fragesida .elevbok-fraga-block { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; }
-.eb-fragesida .elevbok-fraga-block > * { flex-shrink: 0; }
-.eb-fragesida .elevbok-fraga-titel { font-size: 1em; font-weight: 600; line-height: 1.35; margin: 0 0 .6em; }
-.eb-fragesida .elevbok-textarea-wrapper { flex: 1 1 auto; min-height: 0; display: flex; }
+/* (v2) blocket är ett rutnät: frågan och ✦ AI-hjälp på samma rad, skrivytan under på resten av bladet, sparstatusen sist */
+.eb-fragesida .elevbok-fraga-block {
+  flex: 1 1 auto; min-height: 0; margin: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; column-gap: .8em;
+}
+.eb-fragesida .elevbok-fraga-block > * { grid-column: 1 / -1; }
+.eb-fragesida .elevbok-fraga-titel { grid-column: 1; grid-row: 1; font-size: 1em; font-weight: 600; line-height: 1.35; margin: 0 0 .6em; }
+.eb-fragesida .elevbok-textarea-wrapper { grid-row: 2; min-height: 0; display: flex; }
 /* plattformens auto-expand sätter höjden i style – i boken fyller rutan sidan och rullar i stället */
 .eb-fragesida .elevbok-textarea {
   flex: 1 1 auto; height: auto !important; min-height: 0; resize: none; overflow-y: auto; overscroll-behavior: contain;
@@ -31,7 +35,15 @@ html.eb-oppen, html.eb-oppen body { overflow: hidden; }
   /* förslag: elevens text i en svag bläckton (baspalettens --ink-blue #4a6a85, 4,8:1 mot rutan) */
   color: #4a6a85;
 }
-.eb-fragesida .sparstatus { font-size: 12px; padding-top: 2px; }
+.eb-fragesida .sparstatus { grid-row: 3; font-size: 12px; padding-top: 2px; }
+/* ✦ AI-hjälp (v2): liten, i linje med frågans första rad, tar ingen höjd från skrivytan */
+.eb-fragesida .eb-ai {
+  grid-column: 2; grid-row: 1; align-self: start; margin-top: .1em;
+  font-family: var(--rubrik); font-size: 13px; letter-spacing: .03em; line-height: 1.2; white-space: nowrap; color: var(--accent);
+  cursor: pointer; background: none; border: 1px solid rgba(91, 47, 78, .35); border-radius: 4px; padding: 3px 9px;
+}
+.eb-fragesida .eb-ai:hover { background: rgba(91, 47, 78, .07); }
+.eb-fragesida .eb-ai.fel { color: var(--blood, #6e2e1e); }
 /* mobilen: 16 px, annars zoomar iPhone in när eleven börjar skriva */
 .eb-bok.smal .eb-fragesida .elevbok-textarea { font-size: 16px; }
 
