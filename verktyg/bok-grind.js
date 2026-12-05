@@ -2849,7 +2849,8 @@ const TOMMA_SVEP = String.raw`async () => {
             t: (x.querySelector('p') || x).textContent }));
           // blockens läge på sidan (från textens överkant): det som står före ett exempel som delats enligt 40 %-regeln
           const topp = inne.getBoundingClientRect().top + parseFloat(cs.paddingTop);
-          pos[e.dataset.nr] = [...inne.children].map(b => { const q = b.getBoundingClientRect(); return { post: b.dataset.post, sl: slag(b), top: q.top - topp, bottom: q.bottom - topp }; });
+          pos[e.dataset.nr] = [...inne.children].map(b => { const q = b.getBoundingClientRect(), bs = getComputedStyle(b); return { post: b.dataset.post, sl: slag(b), top: q.top - topp, bottom: q.bottom - topp,
+            mt: parseFloat(bs.marginTop), mb: parseFloat(bs.marginBottom), bild: b.matches('figure.b-bild'), upphov: b.matches('p.upphov') }; });
           const ir = inne.getBoundingClientRect();
           inne.querySelectorAll('.formel-uttryck').forEach(u => { const r = u.getBoundingClientRect(), lh = parseFloat(getComputedStyle(u).fontSize) * 1.6;
             formler.antal++;
@@ -2863,7 +2864,13 @@ const TOMMA_SVEP = String.raw`async () => {
       const plats = nr => uppslag ? (nr % 2 ? nr : nr - 1) : nr;
       alla.forEach((b, j) => { if (!medStycket(b.sl)) return; let k = j - 1; while (k >= 0 && medStycket(alla[k].sl)) k--;
         const st = alla[k]; if (!st || st.sl !== 't' || plats(st.nr) === plats(b.nr)) return;
-        skilda.push({ bok: namn, figur: b.post, formel: b.sl === 'm', stycke: st.nr, sida: b.nr, uppslag, forst: bl[st.nr].slice(0, st.i).every(x => x[1] === 'r') }); });
+        // (högt bildblock, Joachim 2026-12-05: stycket – med rubrikerna direkt före det – och bildblocket ryms inte
+        // tillsammans på en tom sida – upphovsraden direkt efter bilden räknas med; samma prov som HOGT_BILDBLOCK)
+        const P = pos[st.nr] || [], F = pos[b.nr] || [], si = P.findIndex(x => x.post === st.post), fi = F.findIndex(x => x.post === b.post);
+        let gi = si; while (gi > 0 && P[gi - 1].sl === 'r') gi--;
+        const hog = si >= 0 && fi >= 0 && F[fi].bild && kap[b.nr] > 0 &&
+          P[si].bottom - P[gi].top + Math.max(P[si].mb, F[fi].mt) + (F[fi + 1] && F[fi + 1].upphov ? F[fi + 1] : F[fi]).bottom - F[fi].top > kap[b.nr] + 1;
+        skilda.push({ bok: namn, figur: b.post, formel: b.sl === 'm', stycke: st.nr, sida: b.nr, uppslag, forst: bl[st.nr].slice(0, st.i).every(x => x[1] === 'r'), hog }); });
       // Rutorna: ett EXEMPEL som ryms på en sida står på ett uppslag (datorn) / en sida (mobilen); raden Svar står
       // aldrig ensam på ett nytt uppslag / en ny sida; en PROVA-ruta är hel (en sida)
       const grupper = {};
@@ -2968,10 +2975,11 @@ async function provaTommaSidor(c, lage) {
   // Uppslagsregeln (order 8): på datorn står ingen figur på ett annat uppslag än stycket före den, utom när stycket
   // står först på sin sida (undantaget, varning); på mobilen bara varningar (inga flyttar för mobilens skull)
   const sk = r.svep.skilda, beskriv = x => `${x.bok} s.${x.stycke}→${x.sida} (${x.figur})`;
-  const brott = sk.filter(x => x.uppslag && !x.forst), varn = sk.filter(x => !x.uppslag || x.forst);
-  k.push({ namn: 'uppslagsregeln: ingen figur eller formel står på ett annat uppslag än stycket före den (datorn; undantaget: stycket först på sin sida)',
+  // (och högt bildblock, Joachim 2026-12-05: stycket och bildblocket ryms inte tillsammans på en tom sida – undantag)
+  const brott = sk.filter(x => x.uppslag && !x.forst && !x.hog), varn = sk.filter(x => !x.uppslag || x.forst || x.hog);
+  k.push({ namn: 'uppslagsregeln: ingen figur eller formel står på ett annat uppslag än stycket före den (datorn; undantagen: stycket först på sin sida, eller stycket och bildblocket ryms inte på en tom sida)',
     ok: !brott.length, detalj: brott.length ? 'SKILDA: ' + brott.map(x => (x.formel ? 'formel ' : '') + beskriv(x)).join('; ') : 'inga' });
-  k.varningar = varn.map(x => `${x.formel ? 'formeln' : 'figuren'} på ${x.uppslag ? 'ett annat uppslag' : 'en annan sida'} än stycket: ${beskriv(x)}` + (x.uppslag ? ' – stycket först på sin sida (undantag)' : ' – mobilen'));
+  k.varningar = varn.map(x => `${x.formel ? 'formeln' : 'figuren'} på ${x.uppslag ? 'ett annat uppslag' : 'en annan sida'} än stycket: ${beskriv(x)}` + (x.uppslag ? (x.forst ? ' – stycket först på sin sida (undantag)' : ' – stycket och bildblocket ryms inte på en tom sida (undantag, högt bildblock)') : ' – mobilen'));
   // Nästa steg (arbetsorder 11): rutorna och formlerna, mätta på skärmen i varje bok
   const ru = r.svep.rutor, fo = r.svep.formler;
   if (ru.exempel) k.push({ namn: `rutor: varje EXEMPEL som ryms står på ${lage.mobil ? 'en sida' : 'ett uppslag'}, och raden Svar står aldrig ensam på ${lage.mobil ? 'en ny sida' : 'ett nytt uppslag'}; ett exempel som ryms delas bara enligt 40 %-regeln och aldrig mitt i ett mellanled (${ru.exempel} exempel, ${ru.delade} delade mellan raderna, ${ru.fyrtio} av dem enligt 40 %-regeln)`,
@@ -3030,11 +3038,52 @@ async function medOmkorning(fn, namn) {
  *   Samma prov (Code 2026-11-29, VI NP 11, preliminärt tills Joachim bekräftat): en sida som är tunn för att nästa sida
  * börjar med en uppgifts källtext, tabell eller bild som motorn inte delar (ett citat delas bara mellan sina stycken,
  * minst två på varje sida), och det minsta som fick flytta ryms inte på den tunna sidan. Utskriften säger "godtagen tunn
- * sida (odelbar källtext)". */
-const TUNN_RAD = /^(.*), (Chromebook i fönstret|Chromebook i helskärm|det här fönstret|mobilen \(det här fönstret\)): sida (\d+) är bara (\d+) % fylld$/;
-const RUBRIKREGEL = String.raw`async (namn, nr) => {
+ * sida (odelbar källtext)".
+ *   Högt bildblock (Joachim 2026-12-05, CLAUDE.md Obeslutat 9 (a), samma prov som undantaget för Standard B): stycket –
+ * med rubrikerna direkt före det på sidan – och bildblocket (blocktypen bild, i Enkel med guiden) ryms inte tillsammans
+ * på en tom sida. Då godtas att de står isär (kontrollägets "figuren står på ett annat uppslag än stycket före den",
+ * grindens uppslagsregel) och att sidan före bilden blir tunn. Mätt på sidorna som eleven ser dem: gruppens höjd,
+ * marginalen och bildblockets höjd mot sidans plats för text. Utskriften säger "godtagen … (högt bildblock)". */
+const TUNN_RAD =/^(.*), (Chromebook i fönstret|Chromebook i helskärm|det här fönstret|mobilen \(det här fönstret\)): sida (\d+) är bara (\d+) % fylld$/;
+const UPPSLAG_RAD = /^(.*), (Chromebook i fönstret|Chromebook i helskärm|det här fönstret): sida (\d+): figuren står på ett annat uppslag än stycket före den \(sida (\d+)\)$/;
+// (högt bildblock, i sidan) stycket – med rubrikerna direkt före det på sidan – och bildblocket fig ({h, mt}, mätt på
+// sin sida) ryms inte tillsammans på en tom sida. Står upphovsraden direkt efter bilden räknas den med: motorn håller
+// den ihop med gruppen före (bok.js, "upphovsraden följer med gruppen före").
+// Provet, som rubrikregelns: sidans block döljs, gruppen (kopior) ställs på den tomma sidan, och det som går över mäts.
+const HOGT_BILDBLOCK = String.raw`const klon = b => { const c = b.cloneNode(true); c.removeAttribute('data-post'); return c; };
+  const hogtBildblock = (inne, st, figur) => {
+    const barn = [...inne.children]; let i = barn.indexOf(st);
+    while (i > 0 && barn[i - 1].matches('h2.sidtitel, h3.b-rubrik')) i--;
+    const grupp = barn.slice(i, barn.indexOf(st) + 1).map(klon).concat(figur);
+    const dolda = barn.map(b => [b, b.style.display]); barn.forEach(b => { b.style.display = 'none'; });
+    grupp.forEach(b => inne.append(b));
+    const over = inne.scrollHeight - inne.clientHeight;
+    grupp.forEach(b => b.remove()); dolda.forEach(([b, d]) => { b.style.display = d; });
+    return { over, ryms: over <= 1 };
+  };
+  // bildblocket (och upphovsraden direkt efter det) som kopior, tagna på bildens sida
+  const figMatt = f => { const n = f.nextElementSibling; return [f].concat(n && n.matches('p.upphov') ? [n] : []).map(klon); };`;
+// (mobilen, högt bildblock) Kontrolläget i mobilen räknar Chromebookens mått med mobilens sida, och sidorna blir andra
+// än i Chromebooken. Blocken på kontrollägets sidor tas då ur Bok.sidindelning() i mobilens sida (det provade), och
+// provet görs med samma block i Chromebookens mått. rader: [[namn, mått, styckets sida, bildens sida]] → [{st, fig} | {varfor}]
+const POSTER_PA = String.raw`(rader) => {
+  const $$ = s => [...document.querySelectorAll(s)], ind = Bok.sidindelning();
+  return rader.map(([namn, matt, nrSt, nrFig]) => {
+    const delar = namn.split(', '), nivaNamn = delar.pop(), titel = delar.join(', ');
+    const tk = titel && $$('.underdel-knapp[data-text]').find(b => b.textContent.includes(titel));
+    const nk = $$('.niva-valjare .niva-knapp').find(b => b.textContent.includes(nivaNamn));
+    if (!nk || (titel && !tk)) return { varfor: 'texten eller nivån hittades inte' };
+    const nyckel = (tk ? tk.dataset.text + '/' : '') + nk.dataset.niva, b = ind[nyckel];
+    if (!b || !b[matt]) return { varfor: 'boken ' + nyckel + ' finns inte i sidindelningen' };
+    const sidor = b[matt].provad.map(x => x.split(' ')[0].split(',')), st = sidor[nrSt - 1], fig = sidor[nrFig - 1];
+    if (!st || !fig) return { varfor: 'sidan finns inte i sidindelningen' };
+    return { st: st.filter(x => x !== 'upphov').pop(), fig: fig[0] };
+  });
+}`;
+const RUBRIKREGEL = String.raw`async (namn, nr, figNr, poster) => {
   const v = ms => new Promise(r => setTimeout(r, ms)), $$ = s => [...document.querySelectorAll(s)];
   const stang = async () => { if (!Bok.oppen) return; const s = $$('.bok-stang').find(e => e.offsetParent); if (s) s.click(); await v(500); };
+  ${HOGT_BILDBLOCK}
   await stang();
   // boken: en fristående (Repetitionsbok ”Titel”: kortet med titeln) eller en text på en nivå (”Titel, Nivå” eller ”Nivå”)
   const fri = /”(.*)”$/.exec(namn);
@@ -3052,6 +3101,42 @@ const RUBRIKREGEL = String.raw`async (namn, nr) => {
   const sida = n => $$('.scen .uppslag > .sida[data-nr]').find(e => e.dataset.nr === String(n));
   // motorns rubriker utom avsnittets början: rubrik (h2.sidtitel) och underrubrik (h3.b-rubrik)
   const rubrik = b => b.matches('h2.sidtitel, h3.b-rubrik');
+  // stycket sist på sidan nr och bildblocket fm (mätt på sin sida): ryms de tillsammans på en tom sida? (högt bildblock)
+  const provaHogt = async (ut, fm) => {
+    Bok.gaTill(nr); await v(150);
+    const inne = sida(nr) && sida(nr).querySelector('.sidinnehall'), fl = inne ? [...inne.children].filter(b => !b.matches('.b-fortsatter')) : [], st = fl[fl.length - 1];
+    ut.regel = 'högt bildblock';
+    if (!st || !st.matches('p.b-text')) { ut.varfor = 'sidan ' + nr + ' slutar inte med ett stycke'; return; }
+    const m = hogtBildblock(inne, st, fm);
+    ut.ursakt = !m.ryms; ut.varfor = 'stycket och bildblocket ' + (m.ryms ? 'ryms' : 'ryms inte') + ' tillsammans på en tom sida (' + (m.over > 0 ? '+' : '') + m.over + ' px)';
+  };
+  // (poster: mobilens rad i Chromebookens mått – bilden och stycket ur blockens id, var de än står här)
+  if (poster) {
+    const ut = { ursakt: false, regel: 'högt bildblock' }, n = $$('.lr-sida').length, hitta = id => [...document.querySelectorAll('.scen [data-post="' + id + '"]')].find(e => e.offsetParent);
+    let figur = null;
+    for (let s = 1; s <= n && !figur; s++) { Bok.gaTill(s); await v(60); const f = hitta(poster.fig); if (f) figur = f.matches('figure.b-bild') ? figMatt(f) : 'ingen'; }
+    if (!figur || figur === 'ingen') ut.varfor = 'blocket ' + poster.fig + ' är ' + (figur ? 'ingen bild (blocktypen bild)' : 'inte hittat');
+    else {
+      let st = null;
+      for (let s = 1; s <= n && !st; s++) { Bok.gaTill(s); await v(60); st = hitta(poster.st); }
+      if (!st || !st.matches('p.b-text')) ut.varfor = 'blocket ' + poster.st + ' är ' + (st ? 'inget stycke' : 'inte hittat');
+      else { const m = hogtBildblock(st.closest('.sidinnehall'), st, figur);
+        ut.ursakt = !m.ryms; ut.varfor = 'stycket och bildblocket ' + (m.ryms ? 'ryms' : 'ryms inte') + ' tillsammans på en tom sida (' + (m.over > 0 ? '+' : '') + m.over + ' px; blocken ur mobilens kontrolläge)'; }
+    }
+    await stang();
+    return ut;
+  }
+  // (figNr: kontrollägets "figuren står på ett annat uppslag än stycket före den" – bilden först på sidan figNr, stycket
+  // sist på sidan nr)
+  if (figNr) {
+    const ut = { ursakt: false };
+    Bok.gaTill(figNr); await v(150);
+    const fin = sida(figNr) && sida(figNr).querySelector('.sidinnehall'), fig = fin && [...fin.children].find(b => !b.matches('.b-fortsatter'));
+    if (!fig || !fig.matches('figure.b-bild')) ut.varfor = 'sidan ' + figNr + ' börjar inte med en bild (blocktypen bild)';
+    else await provaHogt(ut, figMatt(fig));
+    await stang();
+    return ut;
+  }
   Bok.gaTill(nr + 1); await v(150);
   const nasta = sida(nr + 1), barn = nasta && nasta.querySelector('.sidinnehall') ? [...nasta.querySelector('.sidinnehall').children].filter(b => !b.matches('.b-fortsatter')) : [];
   let k = 0; while (k < barn.length && rubrik(barn[k])) k++;
@@ -3086,7 +3171,9 @@ const RUBRIKREGEL = String.raw`async (namn, nr) => {
       else ut.varfor = 'källtexten ryms på sidan (' + over + ' px)';
     }
   }
-  else if (!k) ut.varfor = 'nästa sida börjar inte med en rubrik (' + ((barn[0] && (barn[0].tagName + '.' + barn[0].className)) || 'tom') + ')';
+  // (högt bildblock: nästa sida börjar med en bild, blocktypen bild)
+  else if (!k && barn[0] && barn[0].matches('figure.b-bild')) await provaHogt(ut, figMatt(barn[0]));
+  else if (!k) ut.varfor = 'nästa sida börjar inte med en rubrik (' +((barn[0] && (barn[0].tagName + '.' + barn[0].className)) || 'tom') + ')';
   else if (!barn[k] || !barn[k].matches('p.b-text')) ut.varfor = 'rubriken följs inte av ett stycke (' + ((barn[k] && (barn[k].tagName + '.' + barn[k].className)) || 'inget') + ')';
   else {
     const grupp = barn.slice(0, k + 1).map(b => b.cloneNode(true)), text = grupp.map(b => b.textContent.trim().slice(0, 50));
@@ -3109,7 +3196,8 @@ const RUBRIKREGEL = String.raw`async (namn, nr) => {
 }`;
 async function rubrikregeln(dk, lage, felkod, problem) {
   const ut = [];
-  const rader = problem.map(p => [p, TUNN_RAD.exec(p)]).filter(([, m]) => m);
+  // (en rad för uppslagsregeln, högt bildblock: m[3] är bildens sida, m[4] styckets; som en tunn rad: bok, mått, sida)
+  const rader = problem.map(p => [p, TUNN_RAD.exec(p) || UPPSLAG_RAD.exec(p)]).filter(([, m]) => m);
   if (!rader.length) return ut;
   const matt = { 'Chromebook i fönstret': { B: 1366, H: 633 }, 'Chromebook i helskärm': { B: 1366, H: 768 } };
   const c = await chrome();
@@ -3117,6 +3205,22 @@ async function rubrikregeln(dk, lage, felkod, problem) {
     await c.send('Page.enable'); await c.send('Runtime.enable');
     await c.send('Page.addScriptToEvaluateOnNewDocument', { source: FANGA_FEL + (typeof felkod === 'string' ? felkod : (felkod && felkod.kod) || '') });
     const url = adressTill(path.join(dk.mapp, 'index.html')) + '?kontroll' + ((felkod && felkod.adress) || '');
+    const ladda = async f => {
+      await c.send('Emulation.setDeviceMetricsOverride', { width: f.B, height: f.H, deviceScaleFactor: 1, mobile: !!f.mobil });
+      await c.send('Page.navigate', { url: 'about:blank' }); await vanta(100);
+      await c.send('Page.navigate', { url });
+      for (let i = 0; i < 60; i++) { await vanta(150); if (await c.ev('!!(document.body && document.body.dataset.kontroll)').catch(() => false)) break; }
+      await vanta(200);
+    };
+    // (mobilen, högt bildblock, 2026-12-05: hittas sidan inte i Chromebookens mått tas blocken ur mobilens kontrolläge –
+    // POSTER_PA – och provet görs med dem i Chromebookens mått)
+    const viaPoster = async (namn, mnamn, nrSt, nrFig, f) => {
+      await ladda({ B: lage.B, H: lage.H, mobil: true });
+      const [po] = await c.ev(`(${POSTER_PA})(${JSON.stringify([[namn, mnamn, nrSt, nrFig]])})`).catch(e => [{ varfor: 'grinden: ' + e.message }]);
+      if (!po || po.varfor) return { ursakt: false, varfor: 'sidan hittas inte i Chromebookens mått' + (po && po.varfor ? ' (' + po.varfor + ')' : '') };
+      await ladda(f);
+      return c.ev(`(${RUBRIKREGEL})(${JSON.stringify(namn)}, 0, 0, ${JSON.stringify(po)})`).catch(e => ({ ursakt: false, varfor: 'grinden: ' + e.message }));
+    };
     for (const [p, m] of rader) {
       const f = matt[m[2]] || { B: lage.B, H: lage.H, mobil: lage.mobil };
       await c.send('Emulation.setDeviceMetricsOverride', { width: f.B, height: f.H, deviceScaleFactor: 1, mobile: !!f.mobil });
@@ -3127,13 +3231,28 @@ async function rubrikregeln(dk, lage, felkod, problem) {
       // (2026-11-29: i mobilen räknar kontrolläget Chromebookens sidor utan vänster- och högersidor, så sidans nummer är
       // ett annat än i boken som prövas här. Numret tas då ur kontrolläget i Chromebookens mått: raden för samma bok och
       // mått med samma fyllnad, om den är en enda.)
+      const upp = UPPSLAG_RAD.test(p);
       let nr = +m[3];
+      if (upp) {
+        // bilden på sidan m[3], stycket på sidan m[4]; i mobilen numren ur kontrolläget i Chromebookens mått (samma bok
+        // och mått, om raden är en enda)
+        let fig = +m[3], st = +m[4];
+        if (lage.mobil) {
+          const har = JSON.parse(await c.ev('document.body.dataset.kontroll || "null"').catch(() => 'null'));
+          const lika = ((har && har.problem) || []).map(x => UPPSLAG_RAD.exec(x)).filter(x => x && x[1] === m[1] && x[2] === m[2]);
+          [fig, st] = lika.length === 1 ? [+lika[0][3], +lika[0][4]] : [0, 0];
+        }
+        const r = !fig ? await viaPoster(m[1], m[2], +m[4], +m[3], f)
+          : await c.ev(`(${RUBRIKREGEL})(${JSON.stringify(m[1])}, ${st}, ${fig})`).catch(e => ({ ursakt: false, varfor: 'grinden: ' + e.message }));
+        ut.push(Object.assign({ problem: p, matt: `${f.B}×${f.H}`, uppslag: true }, r));
+        continue;
+      }
       if (lage.mobil && matt[m[2]]) {
         const har = JSON.parse(await c.ev('document.body.dataset.kontroll || "null"').catch(() => 'null'));
         const lika = ((har && har.problem) || []).map(x => TUNN_RAD.exec(x)).filter(x => x && x[1] === m[1] && x[2] === m[2] && x[4] === m[4]);
         nr = lika.length === 1 ? +lika[0][3] : 0;
       }
-      const r = !nr ? { ursakt: false, varfor: 'sidan hittas inte i Chromebookens mått' }
+      const r = !nr ? await viaPoster(m[1], m[2], +m[3], +m[3] + 1, f)
         : await c.ev(`(${RUBRIKREGEL})(${JSON.stringify(m[1])}, ${nr})`).catch(e => ({ ursakt: false, varfor: 'grinden: ' + e.message }));
       ut.push(Object.assign({ problem: p, matt: `${f.B}×${f.H}` }, r));
     }
@@ -3235,7 +3354,7 @@ async function kor(dk, lage, felkod) {
   } finally { await c.stang(); }
   // Tunna sidor som rubrikregeln har gjort tunna (se RUBRIKREGEL): godtas, och skrivs ut
   res.rubrikregeln = [];
-  if (res.kontroll && res.kontroll.problem.some(p => TUNN_RAD.test(p))) {
+  if (res.kontroll && res.kontroll.problem.some(p => TUNN_RAD.test(p) || UPPSLAG_RAD.test(p))) {
     try { res.rubrikregeln = await rubrikregeln(dk, lage, felkod, res.kontroll.problem); }
     catch (e) { res.fel.push('grinden (rubrikregeln): ' + e.message); }
     const godtagna = new Set(res.rubrikregeln.filter(x => x.ursakt).map(x => x.problem));
@@ -3729,7 +3848,7 @@ async function jamforWebben(lista) {
       r.fel.forEach(f => console.log(`       JS-fel: ${f}`));
       if (r.kontroll) r.kontroll.problem.forEach(p => console.log(`       problem: ${p}`));
       // tunna sidor som prövats mot rubrikregeln: godtagna (rubriken och stycket ryms inte där) och inte godtagna
-      (r.rubrikregeln || []).forEach(x => console.log(`       ${x.ursakt ? `godtagen tunn sida (${x.regel || 'rubrikregeln'})` : 'tunn sida, inte rubrikregeln'}: ${x.problem} [${x.matt}] – ${x.varfor}`));
+      (r.rubrikregeln || []).forEach(x => console.log(`       ${x.uppslag ? (x.ursakt ? 'godtaget isär (högt bildblock)' : 'isär, inte högt bildblock') : x.ursakt ? `godtagen tunn sida (${x.regel || 'rubrikregeln'})` : 'tunn sida, inte rubrikregeln'}: ${x.problem} [${x.matt}] – ${x.varfor}`));
       if (r.kontroll && lage === LAGEN[0]) r.kontroll.varningar.forEach(p => console.log(`       varning: ${p}`));
       // mobilen: varningarna som bara gäller mobilen (figuren på en annan sida än stycket – inga flyttar för mobilens skull)
       (r.figurVarningar || []).forEach(p => console.log(`       varning: ${p}`));
