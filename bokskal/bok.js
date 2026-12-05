@@ -557,6 +557,14 @@
     return h('aside', { class: 'b-ruta upg-skrivmodell' }, h('h4', null, 'Skrivmodell'),
       d.delar.map(del => [h('p', { class: 'upg-modell-del' }, h('strong', null, del.rubrik), del.vad ? ` (${del.vad})` : ''), lista(del.punkter)]));
   };
+  // En bild i texten (Joachim 2026-12-05, Samhälles motorkopia): en bildfil (webp, svg …) med bildtext, ingen ritlogik –
+  // {typ: 'bild', fil, bredd, hojd, beskrivning, bildtext?}. Figurens regler: står på samma sida och samma uppslag som
+  // blocket före (MED_STYCKET, MED_UPPSLAG), delas aldrig och tar högst 45 % av sidhöjden; bredden räknas ur sidhöjden
+  // och måtten, så att höjden är känd utan att bilden laddats (som uppgiftens bild). beskrivning är bildens alt-text.
+  blocktyper.bild = d => h('figure', { class: 'b-figur b-bild', style: `--kvot: ${(d.bredd / d.hojd).toFixed(4)}` },
+    h('img', { src: d.fil, width: d.bredd, height: d.hojd, alt: d.beskrivning || '', decoding: 'async',
+      onerror: () => anmal(`bilden ”${d.fil}” finns inte`) }),
+    d.bildtext && h('figcaption', { html: inline(d.bildtext) }));
   // uppgiftens bild (slag 'bild'): bredden räknas ur sidhöjden och måtten, så att höjden är känd utan att bilden laddats
   blocktyper.uppgiftsbild = d => h('figure', { class: 'upg-bild', style: `--kvot: ${(d.bild.bredd / d.bild.hojd).toFixed(4)}` },
     h('img', { src: d.bild.fil, width: d.bild.bredd, height: d.bild.hojd, alt: d.bild.beskrivning, decoding: 'async',
@@ -644,13 +652,13 @@
 
   const nivaFil = (t, id) => ddFor(t) ? ddFor(t).fil : `innehall/${t ? t + '/' : ''}${id}.js`;
   const RUBRIKER = ['avsnittsstart', 'rubrik', 'underrubrik'];      // står aldrig sist på en sida
-  const MED_STYCKET = ['figur', 'formel', 'exempel'];               // står på samma sida som stycket före
+  const MED_STYCKET = ['figur', 'bild', 'formel', 'exempel'];       // står på samma sida som stycket före (bild: 2026-12-05)
   // En rad i ett EXEMPEL som hör ihop med raden före och inte får börja en ny sida när ett exempel som ryms delas
   // (40 %-regeln, arbetsorder 13): raden Svar, och ett mellanled – en rad i samma stycke (utan tom rad före) som är en
   // uträkning (börjar inte med versal, eller börjar som "x = …") eller som följer en rad som slutar med kolon.
   const RAKNING = /^(?!\p{Lu})|^\S{1,15} [=≈<>≤≥]/u;
   const bundenRad = (p, fore) => !!p.b.svar || (!p.b.ny && (/:\s*$/.test(fore.b.text) || RAKNING.test(p.b.text)));
-  const MED_UPPSLAG = ['figur', 'formel'];                          // uppslagsregeln: på samma uppslag som stycket (order 8, 11)
+  const MED_UPPSLAG = ['figur', 'bild', 'formel'];                  // uppslagsregeln: på samma uppslag som stycket (order 8, 11; bild 2026-12-05)
   // En övning (arbetsorder 2026-11-23) får delas före post k i sin grupp bara före en rad, och bara med minst två rader
   // före och två efter: Rätta följer den sista raden och räknas inte som en rad.
   // (kolumn-kryss med block: före ett blocks text får den också delas, men aldrig mellan texten och blockets första rad)
@@ -2391,6 +2399,7 @@
     if (b.typ === 'tabell') return (b.rader || []).map(r => ({ typ: 'p', text: r.join(' – ') })).concat(b.fotnot ? [{ typ: 'p', text: b.fotnot }] : []);
     if (b.typ === 'formel') return { typ: 'p', text: b.uttryck + (typeof b.forklaring === 'string' ? ' – ' + b.forklaring : '') };
     if (b.typ === 'figur') return { typ: 'figur', b };
+    if (b.typ === 'bild') return { typ: 'figur', b: { bild: b.fil, beskrivning: b.beskrivning, bildtext: b.bildtext } };
     return null;
   }
   function pdfModell() {
@@ -2466,6 +2475,8 @@
       if (!b) continue;
       if (!blocktyper[b.typ] && b.typ !== 'sidbrytning' && b.typ !== 'uppgift') ut.problem.push(`${kalla}: okänd blocktyp ”${b.typ}”`);
       if (b.typ === 'figur' && !figurer[b.namn]) ut.problem.push(`${kalla}: figuren ”${b.namn}” finns inte`);
+      // bilden (2026-12-05): fil, måtten och beskrivningen (alt-texten) krävs
+      if (b.typ === 'bild' && (!b.fil || !(b.bredd > 0) || !(b.hojd > 0) || !b.beskrivning)) ut.problem.push(`${kalla}: bilden ”${b.fil || ''}” saknar fil, bredd, hojd eller beskrivning`);
       // en övning (arbetsorder 2026-11-23): ett id (elevens svar sparas på det), facit på varje rad, och prompten med platshållaren
       if (b.typ === 'uppgift') ut.problem.push(`${kalla}: övningen ”${b.id || ''}” har ett okänt slag ”${b.slag}” (kryss, lucktext, flerval, urval, matchning, oppen, bild, citat eller tabell) eller inga rader`);
       if (b.uppgift && bok.poster.find(x => x.b && x.b.uppgift === b.uppgift) === p) {

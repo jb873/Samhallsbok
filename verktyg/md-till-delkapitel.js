@@ -22,6 +22,13 @@
 // ordagrant överst på elevbokssidan. Plattformens schema: typ "grund" (Leveransguiden DEL 3). Frågornas id är nycklarna
 // för elevernas svar – byt dem aldrig.
 //
+// Bilderna (Joachim 2026-12-05): avsnittets bildlista (bildlista: i AVSNITT, ordagrant i kallor/<kapitel>/) ger en bild
+// per text – "## A Titel" med **Filnamn:**, **Placering:** (rubriken i Standard och i Enkel, i den ordningen, inom
+// citattecken), **Bildtext:** och **Titta efter (Enkel):** med punkterna. Bilden står efter det sista stycket under
+// rubriken, i Standard och Enkel (Fördjupningens bilder görs senare); i Enkel står rutan "👁 Titta efter"
+// (stil: 'bildguide') direkt före. Blocktypen bild: {fil: 'bilder/<fil>', bredd, hojd (ur filen), beskrivning, bildtext}.
+// Bildlistan har ingen beskrivning (alt-text): den står i bilder: i AVSNITT. bilder: kan också byta filnamnet.
+//
 // Verktyget prövar till sist att varje text står ordagrant i boken (orden i följd, utan markeringarna) och att inget
 // "Bildförslag"/"Bildtext" står där, och stoppar annars.
 'use strict';
@@ -54,6 +61,16 @@ const AVSNITT = [
   { mapp: 'beslutsfattande/sveriges-styrelseskick', kallor: 'kallor/beslutsfattande', del: 1, romersk: 'I',
     delkapitelId: 'sam-beslutsfattande-sveriges-styrelseskick', titel: 'Sveriges styrelseskick', kapitel: 'Beslutsfattande',
     elevbok: 'elevbok-beslutsfattande-v4.md', fragaPrefix: 'q_b1',
+    // Bilderna (Joachim 2026-12-05): bildlistan ordagrant; C heter lagstiftningsprocessen.webp (Joachims beslut 3, som
+    // i Hämtade filer, inte fran-forslag-till-lag.webp som i listan). Beskrivningarna (alt-texten) är Codes, preliminära:
+    // bildlistan har ingen (CLAUDE.md, Obeslutat).
+    bildlista: 'bildlista-beslutsfattande-avsnitt1.md',
+    bilder: {
+      A: { beskrivning: 'Modell i fyra rutor uppifrån och ned: Folket väljer riksdagen. Riksdagen, den lagstiftande makten, godkänner statsministern och kan avsätta regeringen, och en pil i en båge visar att riksdagen kontrollerar regeringen. Regeringen, den verkställande makten, styr myndigheterna. Till höger, avskild med en lodrät linje, står Domstolarna, den dömande makten, som dömer självständigt.' },
+      B: { beskrivning: 'Riksdagsdiagram: en halvcirkel med 349 prickar, en per mandat. Från vänster Vänsterpartiet 30, Socialdemokraterna 99, Miljöpartiet 22 och Centerpartiet 25, tillsammans 176, och Liberalerna 19, Kristdemokraterna 22, Moderaterna 70 och Sverigedemokraterna 62, tillsammans 173. En streckad linje i mitten markerar majoriteten, 175.' },
+      C: { fil: 'lagstiftningsprocessen.webp', beskrivning: 'Illustration av en slingrande stig med sex stationer från vänster till höger: Utredning, där några personer undersöker en fråga vid ett bord; Remiss, där dokument skickas till en kommun, en myndighet och en förening; Proposition, ett dokument med sigill vid en stor stenbyggnad; Utskott, ett mötesrum med politiker runt ett bord; Beslut i kammaren, en plenisal med talmannens klubba; och Lagen gäller, en skolgård med elever som bär läroböcker.' },
+      D: { beskrivning: 'Stapeldiagram över statsministeromröstningen den 30 november 2026: ja 127, nej 158 och avstod 63. En streckad lodrät linje vid 175 visar hur många nej som behövs för att stoppa förslaget, och nej-stapeln slutar före linjen. Under staplarna: 1 ledamot var frånvarande, totalt 349.' }
+    },
     texter: [
       { id: 'demokratier-kan-styras', fil: 'beslutsfattande-1-1-demokratier-kan-styras', nr: '1.1', standard: 'v2' },
       { id: 'riksdagen-och-valen', fil: 'beslutsfattande-1-2-riksdagen-och-valen', nr: '1.2', standard: 'v2' },
@@ -113,9 +130,70 @@ function lasText(fil, niva, nr) {
   return { titel, karnpunkter, block, bilder, kallord };
 }
 
+// Bildlistan → { A: {filnamn, standard, enkel, bildtext, titta: [punkter]}, … } (A–D i textens ordning)
+function lasBildlista(fil, a, titlar) {
+  const namn = path.basename(fil), rader = las(fil).split('\n'), ut = {};
+  let akt = null, titta = false;
+  for (const r of rader) {
+    const t = r.trim();
+    let m;
+    if ((m = t.match(/^## ([A-Z]) (.+)$/))) {
+      const k = m[1].charCodeAt(0) - 65;
+      if (titlar[k] !== m[2].trim()) stopp(`${namn}: "## ${m[1]} ${m[2]}" – text ${m[1]} heter "${titlar[k]}"`);
+      akt = ut[m[1]] = { titta: [] }; titta = false; continue;
+    }
+    if (!akt) continue;
+    if (/^(##|---)/.test(t)) { titta = false; continue; }
+    if ((m = t.match(/^\*\*Filnamn:\*\* `([^`]+)`$/))) { akt.filnamn = m[1]; continue; }
+    if ((m = t.match(/^\*\*Placering:\*\* (.+)$/))) {
+      const citat = [...m[1].matchAll(/"([^"]+)"/g)].map(x => x[1]);
+      if (citat.length !== 2) stopp(`${namn}: Placering i ${Object.keys(ut).pop()} har ${citat.length} rubriker inom citattecken, inte två (Standard, Enkel)`);
+      [akt.standard, akt.enkel] = citat; continue;
+    }
+    if ((m = t.match(/^\*\*Bildtext:\*\* (.+)$/))) { akt.bildtext = m[1].trim(); continue; }
+    if (/^\*\*Titta efter \(Enkel\):\*\*$/.test(t)) { titta = true; continue; }
+    if (titta && (m = t.match(/^- (.+)$/))) { akt.titta.push(m[1].trim()); continue; }
+    if (t) titta = false;
+  }
+  for (const [k, b] of Object.entries(ut)) {
+    for (const f of ['filnamn', 'standard', 'enkel', 'bildtext']) if (!b[f]) stopp(`${namn}: ${k} saknar ${f}`);
+    if (!b.titta.length) stopp(`${namn}: ${k} saknar Titta efter`);
+  }
+  return ut;
+}
+// Bildens mått ur filen: svg – viewBox; webp – VP8/VP8L/VP8X-huvudet
+function bildMatt(fil) {
+  const d = fs.readFileSync(fil);
+  if (/\.svg$/i.test(fil)) {
+    const m = d.toString('utf8').match(/viewBox="\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)"/);
+    if (m) return [+m[1], +m[2]];
+  } else if (d.toString('ascii', 0, 4) === 'RIFF' && d.toString('ascii', 8, 12) === 'WEBP') {
+    const typ = d.toString('ascii', 12, 16);
+    if (typ === 'VP8 ') return [d.readUInt16LE(26) & 0x3fff, d.readUInt16LE(28) & 0x3fff];
+    if (typ === 'VP8L') { const b = d.readUInt32LE(21); return [(b & 0x3fff) + 1, ((b >> 14) & 0x3fff) + 1]; }
+    if (typ === 'VP8X') return [1 + d.readUIntLE(24, 3), 1 + d.readUIntLE(27, 3)];
+  }
+  stopp(`${path.relative(ROT, fil)}: bildens mått går inte att läsa`);
+  return [0, 0];
+}
+// Bilden (och i Enkel rutan Titta efter) efter det sista stycket under rubriken
+function placeraBild(t, kalla, rubrik, nya) {
+  const i = t.block.findIndex(b => b.typ === 'rubrik' && b.text === rubrik);
+  if (i < 0) { stopp(`${kalla}: bildlistans rubrik "${rubrik}" finns inte i texten`); return; }
+  let j = i + 1;
+  while (j < t.block.length && t.block[j].typ === 'text') j++;
+  if (j === i + 1) { stopp(`${kalla}: inget stycke under "${rubrik}"`); return; }
+  t.block.splice(j, 0, ...nya);
+}
+const blockJs = x => x.typ === 'bild'
+  ? `{ typ: 'bild', fil: ${q(x.fil)}, bredd: ${x.bredd}, hojd: ${x.hojd},\n          beskrivning: ${q(x.beskrivning)},\n          bildtext: ${q(x.bildtext)} }`
+  : x.typ === 'ruta'
+    ? `{ typ: 'ruta', stil: ${q(x.stil)}, rubrik: ${q(x.rubrik)}, punkter: [\n${x.punkter.map(p => '          ' + q(p)).join(',\n')}\n        ] }`
+    : `{ typ: '${x.typ}', text: ${q(x.text)} }`;
+
 function skrivNiva(niva, text, t, kalla, kapitel) {
   const b = [`{ typ: 'ruta', rubrik: '🎯 Kärnpunkter', punkter: [\n${t.karnpunkter.map(p => '          ' + q(p)).join(',\n')}\n        ] }`,
-    ...t.block.map(x => `{ typ: '${x.typ}', text: ${q(x.text)} }`),
+    ...t.block.map(blockJs),
     `{ typ: 'lank', till: ['elevbok'] }`];
   return `/* ${text.nr} ${t.titel}, ${niva.namn} – skriven av verktyg/md-till-delkapitel.js ur ${kalla}. Ändra inte här: ändra
  * källan och kör verktyget. Källan är Joachims text, ordagrant (CLAUDE.md, Kapitlet ${kapitel}). */
@@ -288,7 +366,7 @@ function provaOrdagrant(fil, kallord, innehall) {
   global.Bok = { niva: (_, x) => { d = x; } };
   new Function(innehall)();
   const a = d.avsnitt[0];
-  const bok = a.block.flatMap(b => b.punkter || (b.typ === 'lank' ? [] : [b.text])).flatMap(ord);
+  const bok = a.block.filter(b => b.typ !== 'bild' && b.stil !== 'bildguide').flatMap(b => b.punkter || (b.typ === 'lank' ? [] : [b.text])).flatMap(ord);
   if (bok.join(' ') !== kallord.join(' ')) {
     const k = bok.findIndex((w, i) => w !== kallord[i]);
     stopp(`${fil}: står inte ordagrant – första skillnaden vid ord ${k + 1}: boken "${bok.slice(k, k + 5).join(' ')}", källan "${kallord.slice(k, k + 5).join(' ')}"`);
@@ -300,11 +378,25 @@ const prova = process.argv.includes('--prova');
 const skrivna = [];
 for (const a of AVSNITT) {
   const ut = path.join(ROT, a.mapp), titlar = [], bilder = [];
-  for (const text of a.texter) {
+  // bildlistan prövas mot textens titlar (Standard-filens # 1.1 Titel)
+  const bildlista = a.bildlista ? lasBildlista(path.join(ROT, a.kallor, a.bildlista), a,
+    a.texter.map(text => (las(path.join(ROT, a.kallor, `${text.fil}-${text.standard || 'v3'}.md`)).match(/^# \d+\.\d+ (.+)$/m) || [])[1])) : {};
+  for (const [k, text] of a.texter.entries()) {
     let titel = null;
     for (const niva of NIVAER) {
       const version = (niva.id === 'standard' && text.standard) || niva.fil;
       const kalla = `${a.kallor}/${text.fil}-${version}.md`, t = lasText(path.join(ROT, kalla), niva, text.nr);
+      const bl = bildlista[String.fromCharCode(65 + k)];
+      if (bl && niva.id !== 'fordjupning') {
+        const extra = (a.bilder || {})[String.fromCharCode(65 + k)] || {}, filnamn = extra.fil || bl.filnamn;
+        const bildfil = path.join(ut, 'bilder', filnamn);
+        if (!fs.existsSync(bildfil)) stopp(`${a.mapp}/bilder/${filnamn} finns inte`);
+        if (!extra.beskrivning) stopp(`${a.mapp}: bilden ${filnamn} har ingen beskrivning (bilder: i AVSNITT)`);
+        const [bredd, hojd] = fs.existsSync(bildfil) ? bildMatt(bildfil) : [0, 0];
+        const bild = { typ: 'bild', fil: 'bilder/' + filnamn, bredd, hojd, beskrivning: extra.beskrivning || '', bildtext: bl.bildtext };
+        placeraBild(t, kalla, niva.id === 'enkel' ? bl.enkel : bl.standard, niva.id === 'enkel'
+          ? [{ typ: 'ruta', stil: 'bildguide', rubrik: '👁 Titta efter', punkter: bl.titta }, bild] : [bild]);
+      }
       if (titel && t.titel !== titel) stopp(`${kalla}: titeln "${t.titel}", på andra nivåer "${titel}"`);
       titel = titel || t.titel;
       t.bilder.forEach(b => bilder.push({ text: `${text.nr} ${niva.namn}`, rubrik: b.efter && b.efter.text, slag: b.slag, rad: b.text }));

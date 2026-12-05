@@ -22,6 +22,13 @@ Bok.niva('enkel', {
         { typ: 'text', text: 'Sverige följer inte Montesquieus idé helt och hållet. Sverige har nämligen *parlamentarism*. Det betyder att regeringen bara får styra så länge riksdagen accepterar den. Riksdagen röstar om vem som ska bli statsminister. Förslaget går igenom så länge inte en majoritet av ledamöterna röstar nej.' },
         { typ: 'text', text: 'Riksdagen kan också avsätta regeringen. Det sker om en majoritet av ledamöterna röstar för att de inte längre litar på statsministern. Riksdagen och regeringen är alltså tätt ihopkopplade. I Montesquieus modell skulle de i stället vara helt åtskilda.' },
         { typ: 'text', text: 'Domstolarna är däremot fria. Ingen politiker får bestämma hur en domstol ska döma i ett visst fall. När en domstol prövar ett brott ska den bara utgå från lagen och från det som har kommit fram i rättegången.' },
+        { typ: 'ruta', stil: 'bildguide', rubrik: '👁 Titta efter', punkter: [
+          'Följ pilarna uppifrån och ned. Vem väljer vem?',
+          'Vilken del står för sig själv, utan pilar till politikerna?'
+        ] },
+        { typ: 'bild', fil: 'bilder/makten-utgar-fran-folket.svg', bredd: 440, hojd: 312,
+          beskrivning: 'Modell i fyra rutor uppifrån och ned: Folket väljer riksdagen. Riksdagen, den lagstiftande makten, godkänner statsministern och kan avsätta regeringen, och en pil i en båge visar att riksdagen kontrollerar regeringen. Regeringen, den verkställande makten, styr myndigheterna. Till höger, avskild med en lodrät linje, står Domstolarna, den dömande makten, som dömer självständigt.',
+          bildtext: 'Makten går från folket till riksdagen och regeringen. Domstolarna står fria från politikerna.' },
         { typ: 'rubrik', text: 'Statschefen kan ärva sitt uppdrag eller väljas' },
         { typ: 'text', text: 'Varje land har en *statschef*. Statschefen representerar landet, till exempel när ledare från andra länder kommer på statsbesök. I en *monarki* ärvs uppdraget. Det går i arv inom en kungafamilj. Sverige, Norge och Danmark är monarkier.' },
         { typ: 'text', text: 'Sveriges kung har ingen politisk makt. Han bestämmer inte över några lagar. Han har bara ceremoniella uppgifter, till exempel att öppna riksmötet varje höst.' },

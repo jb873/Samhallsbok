@@ -30,6 +30,13 @@ Bok.niva('enkel', {
         { typ: 'rubrik', text: 'Åtta partier kom in i riksdagen 2026' },
         { typ: 'text', text: 'I riksdagsvalet den 13 september 2026 röstade 84,9 procent av dem som hade rösträtt. Det kallas *valdeltagandet*. Åtta partier kom in i riksdagen. Socialdemokraterna fick 99 mandat, Moderaterna 70, Sverigedemokraterna 62 och Vänsterpartiet 30. Centerpartiet fick 25 mandat, Kristdemokraterna och Miljöpartiet fick 22 var och Liberalerna fick 19.' },
         { typ: 'text', text: 'Partierna brukar samarbeta i *block*. Ett block är en grupp partier som ses som ett gemensamt alternativ. Socialdemokraterna, Vänsterpartiet, Miljöpartiet och Centerpartiet fick tillsammans 176 mandat. Moderaterna, Sverigedemokraterna, Kristdemokraterna och Liberalerna, som kallas Tidöpartierna, fick tillsammans 173.' },
+        { typ: 'ruta', stil: 'bildguide', rubrik: '👁 Titta efter', punkter: [
+          'Vilket parti har flest prickar?',
+          'Räkna: hur många mandat behövs för att ha mer än hälften?'
+        ] },
+        { typ: 'bild', fil: 'bilder/riksdagen-2026.svg', bredd: 440, hojd: 318,
+          beskrivning: 'Riksdagsdiagram: en halvcirkel med 349 prickar, en per mandat. Från vänster Vänsterpartiet 30, Socialdemokraterna 99, Miljöpartiet 22 och Centerpartiet 25, tillsammans 176, och Liberalerna 19, Kristdemokraterna 22, Moderaterna 70 och Sverigedemokraterna 62, tillsammans 173. En streckad linje i mitten markerar majoriteten, 175.',
+          bildtext: 'Med ett proportionellt valsystem fick åtta partier plats i riksdagen. Inget block fick mycket mer än hälften av mandaten.' },
         { typ: 'rubrik', text: 'Platsen i riksdagen tillhör ledamoten' },
         { typ: 'text', text: 'Efter valet väljer riksdagen en *talman*. Talmannen leder riksdagens arbete och möten. Ledamöterna från samma parti bildar en *riksdagsgrupp*. Där diskuterar de hur de ska rösta. Det som gruppen bestämmer kallas *partilinjen*. Ledamöterna förväntas rösta som partiet har bestämt, och den pressen kallas *partipiskan*.' },
         { typ: 'text', text: 'Platsen i riksdagen tillhör ändå ledamoten och inte partiet. En ledamot som lämnar sitt parti kan därför sitta kvar i riksdagen. Ledamoten kallas då *politisk vilde*.' },

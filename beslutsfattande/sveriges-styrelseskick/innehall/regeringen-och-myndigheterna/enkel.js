@@ -21,6 +21,13 @@ Bok.niva('enkel', {
         { typ: 'rubrik', text: 'Ett exempel från 2026' },
         { typ: 'text', text: 'Efter valet den 13 september 2026 tog det nästan tre månader att bilda en ny regering. Den 30 november föreslog talmannen att Ulf Kristersson från Moderaterna skulle bli statsminister. I omröstningen röstade 127 ledamöter ja, 158 röstade nej och 63 avstod.' },
         { typ: 'text', text: 'Fler röstade alltså nej än ja. Ändå blev Kristersson godkänd som statsminister. Det berodde på att nej-rösterna var färre än 175. Så fungerar negativ parlamentarism.' },
+        { typ: 'ruta', stil: 'bildguide', rubrik: '👁 Titta efter', punkter: [
+          'Jämför ja-stapeln och nej-stapeln. Vilken är längst?',
+          'Når nej-stapeln fram till den streckade linjen?'
+        ] },
+        { typ: 'bild', fil: 'bilder/statsministeromrostning-2026.svg', bredd: 440, hojd: 270,
+          beskrivning: 'Stapeldiagram över statsministeromröstningen den 30 november 2026: ja 127, nej 158 och avstod 63. En streckad lodrät linje vid 175 visar hur många nej som behövs för att stoppa förslaget, och nej-stapeln slutar före linjen. Under staplarna: 1 ledamot var frånvarande, totalt 349.',
+          bildtext: 'Nej-rösterna var fler än ja-rösterna men färre än 175. Därför godkändes statsministern.' },
         { typ: 'rubrik', text: 'Regeringens stöd i riksdagen avgör vad den kan göra' },
         { typ: 'text', text: 'I en *enpartiregering* kommer alla ministrar från samma parti. I en *koalitionsregering* delar flera partier på makten. Då måste partierna komma överens om en gemensam politik. Den regering som Kristersson bildar efter omröstningen 2026 är en koalitionsregering. Den består av Moderaterna, Centerpartiet, Kristdemokraterna och Liberalerna.' },
         { typ: 'text', text: 'En *majoritetsregering* har mer än hälften av platserna i riksdagen. Den kan få igenom sina förslag med hjälp av sina egna ledamöter. De fyra regeringspartierna har tillsammans 136 av 349 platser. Det är mindre än hälften, och därför är regeringen en *minoritetsregering*. En minoritetsregering måste få hjälp av andra partier. När den till exempel vill få igenom sin budget behöver tillräckligt många ledamöter från andra partier rösta ja eller avstå.' },
