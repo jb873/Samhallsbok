@@ -1,0 +1,171 @@
+{
+  "delkapitel": "sam-beslutsfattande-kommun-och-region",
+  "_kommentar": "Elevboken för avsnitt II Kommun och region, skriven av verktyg/md-till-delkapitel.js ur kallor/beslutsfattande/elevbok-beslutsfattande-v5.md (bara \"Delkapitel 2\"). Delarna A–D är källans 2.1, 2.2, 2.3, 2.4 (Joachim 2026-12-02), Resonera sist. Frågetypen står först i frågetexten, ordagrant. Id:na är nycklarna för elevernas svar – byt dem aldrig.",
+  "avsnitt": [
+    {
+      "id": "a1_kommuner_och_regioner",
+      "nummer": 1,
+      "titel": "Kommuner och regioner har självstyre",
+      "fragor": [
+        {
+          "id": "q_b2_a_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: kommunalt självstyre, obligatorisk uppgift, frivillig uppgift, region, länsstyrelse."
+        },
+        {
+          "id": "q_b2_a_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vilka uppgifter kommunen måste sköta."
+        },
+        {
+          "id": "q_b2_a_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vilka uppgifter kommunen själv kan välja att sköta."
+        },
+        {
+          "id": "q_b2_a_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vilka uppgifter regionen ansvarar för."
+        },
+        {
+          "id": "q_b2_a_05",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv skillnaden mellan regionen och länsstyrelsen."
+        },
+        {
+          "id": "q_b2_a_06",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för vad kommunalt självstyre innebär och varför det finns."
+        }
+      ]
+    },
+    {
+      "id": "a2_kommunens_pengar",
+      "nummer": 2,
+      "titel": "Kommunens pengar",
+      "fragor": [
+        {
+          "id": "q_b2_b_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: kommunalskatt, skattesats, avgift, statsbidrag, kommunalekonomisk utjämning, budget i balans."
+        },
+        {
+          "id": "q_b2_b_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv var kommunen och regionen får sina pengar ifrån."
+        },
+        {
+          "id": "q_b2_b_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv skillnaden mellan ett generellt och ett riktat statsbidrag."
+        },
+        {
+          "id": "q_b2_b_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad kravet på budget i balans innebär."
+        },
+        {
+          "id": "q_b2_b_05",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för varför staten jämnar ut ekonomin mellan kommunerna."
+        },
+        {
+          "id": "q_b2_b_06",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för varför kommunens budget är en politisk fråga."
+        }
+      ]
+    },
+    {
+      "id": "a3_sa_styrs_en_kommun",
+      "nummer": 3,
+      "titel": "Så styrs en kommun",
+      "fragor": [
+        {
+          "id": "q_b2_c_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: kommunfullmäktige, kommunstyrelse, kommunalråd, nämnd, förvaltning, tjänsteman."
+        },
+        {
+          "id": "q_b2_c_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad kommunfullmäktige gör."
+        },
+        {
+          "id": "q_b2_c_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad kommunstyrelsen gör och vad den liknar på nationell nivå."
+        },
+        {
+          "id": "q_b2_c_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad nämnderna gör."
+        },
+        {
+          "id": "q_b2_c_05",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv vad förvaltningen gör."
+        },
+        {
+          "id": "q_b2_c_06",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för hur ett förslag blir ett beslut i kommunen, steg för steg."
+        },
+        {
+          "id": "q_b2_c_07",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för skillnaden mellan en politiker och en tjänsteman i kommunen."
+        }
+      ]
+    },
+    {
+      "id": "a4_att_paverka_lokalt",
+      "nummer": 4,
+      "titel": "Att påverka lokalt",
+      "fragor": [
+        {
+          "id": "q_b2_d_01",
+          "typ": "grund",
+          "fraga": "Begrepp: Förklara med egna ord: medborgarförslag, medborgardialog, folkinitiativ, kommunal folkomröstning, laglighetsprövning."
+        },
+        {
+          "id": "q_b2_d_02",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv tre sätt som invånare kan påverka beslut i kommunen mellan valen."
+        },
+        {
+          "id": "q_b2_d_03",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv hur unga kan påverka i kommunen."
+        },
+        {
+          "id": "q_b2_d_04",
+          "typ": "grund",
+          "fraga": "Beskriv: Beskriv hur ett folkinitiativ fungerar."
+        },
+        {
+          "id": "q_b2_d_05",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för varför det är lättare att påverka lokalt än nationellt."
+        },
+        {
+          "id": "q_b2_d_06",
+          "typ": "grund",
+          "fraga": "Redogör: Redogör för vilka följder hot mot lokalpolitiker kan få för demokratin."
+        }
+      ]
+    },
+    {
+      "id": "a5_resonera",
+      "nummer": 5,
+      "titel": "Resonera",
+      "fragor": [
+        {
+          "id": "q_b2_resonera_01",
+          "typ": "grund",
+          "fraga": "Kommunerna bestämmer själva i många frågor. Är det kommunala självstyret bra eller dåligt för invånarna? Resonera kring argument för och emot och gör en avvägning."
+        }
+      ]
+    }
+  ]
+}

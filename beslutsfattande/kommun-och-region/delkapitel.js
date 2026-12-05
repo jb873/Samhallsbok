@@ -1,0 +1,41 @@
+/* Kapitlet Beslutsfattande, avsnitt II Kommun och region (arbetsorder 2026-12-05, byggt som avsnitt I): texterna A–D,
+ * en bok per text och nivå (källornas 2.1–2.4), och plattformens elevbok. Texterna och elevboken skrivs av
+ * verktyg/md-till-delkapitel.js ur kallor/beslutsfattande/. Bara data; motorn är bokskal/. Fälten beskrivs i
+ * bokskal/README.md.
+ * ELEVTEXT: titel och undertitel sätter Joachim – skriv aldrig en beskrivning själv. */
+Bok.delkapitel({
+  id: 'sam-beslutsfattande-kommun-och-region',   // nyckeln för det eleven sparat (sida, nivå) – byt det aldrig
+  amne: 'Samhällskunskap',
+  smulor: [{ text: 'Samhällskunskap', href: '../../index.html' },   // brödsmulorna länkar till startsidan
+           { text: 'Beslutsfattande', href: '../index.html' }],     // och till kapitelindexet
+  nummer: 2,                                     // brödsmulan "2. Kommun och region" och etiketten "Avsnitt II"
+  titel: 'Kommun och region',
+  undertitel: 'självstyre, kommunens pengar, hur kommunen styrs och att påverka lokalt',   // Joachim 2026-12-05
+  overrad: 'Samhällskunskap · Beslutsfattande',  // över titeln på bokens första sida
+  upphov: { namn: 'Joachim Björkman', ar: 2026 },
+
+  // Texterna A–D (arbetsordern 2026-12-05: motorns bokstäver; källornas 2.1–2.4), var och en en egen bok per nivå, i
+  // innehall/<text-id>/<nivå>.js. id är nyckeln för det eleven sparat – byt det aldrig.
+  texter: [
+    { id: 'kommuner-och-regioner', titel: 'Kommuner och regioner har självstyre' },
+    { id: 'kommunens-pengar', titel: 'Kommunens pengar' },
+    { id: 'sa-styrs-en-kommun', titel: 'Så styrs en kommun' },
+    { id: 'att-paverka-lokalt', titel: 'Att påverka lokalt' }
+  ],
+
+  // Nivåerna är plattformens (📗 Enkel · 📘 Standard · 📕 Fördjupning).
+  nivaer: [
+    { id: 'enkel', namn: 'Enkel', ikon: '📗' }, { id: 'standard', namn: 'Standard', ikon: '📘' },
+    { id: 'fordjupning', namn: 'Fördjupning', ikon: '📕' }
+  ],
+
+  // Plattformens hjälpmedel – länkas, byggs aldrig här. Elevboken är plattformens (plattform/, Fysikbok 0c26430) med
+  // frågorna i data/fragor.json och prefixet sam-elev-. De andra finns inte än: synliga, märkta "kommer".
+  hjalpmedel: {
+    forelasning:    { href: null },
+    ova:            { href: null },
+    sjalvskattning: { href: null },
+    begreppslista:  { href: null },
+    elevbok:        { href: 'elevbok.html' }
+  }
+});

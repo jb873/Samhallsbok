@@ -495,9 +495,9 @@ räkningen tror (fyllnaden skiljer cirka 1 %). Det ändrar inget här, men räkn
 | `text` | `text` (brödtext) |
 | `punkter` | `punkter: [...]`. En lista med flera punkter blir en post per punkt (`punktdel`), som hålls ihop som en grupp: den står hel på en sida om den ryms och delas bara mellan två punkter om den inte gör det (arbetsorder 16) eller enligt exempelregeln (arbetsorder 31), med minst två punkter på varje sida. Marginalerna är desamma som i en hel lista. Den första punkten har listans id. |
 | `figur` | `namn`, figurens data, `bildtext?`, `beskrivning?` (se *Figurer*) |
-| `bild` | `fil`, `bredd`, `hojd`, `beskrivning` (krävs), `bildtext?`: en bildfil i texten (se *En bild i texten*; Samhälles motorkopia, 2026-12-05) |
+| `bild` | `fil`, `bredd`, `hojd`, `beskrivning` (krävs), `bildtext?`, `guide?` (Titta efter, Enkel): en bildfil i texten (se *En bild i texten*; Samhälles motorkopia, 2026-12-05) |
 | `lank` | `till: ['ova', 'sjalvskattning', …]`: länk till plattformens hjälpmedel (se *Hjälpmedel*) |
-| `ruta` | `rubrik?`, `text` eller `punkter`, `stil: 'definition'` för en större definitionsruta, `stil: 'bildguide'` för rutan Titta efter före en bild (Samhälles motorkopia, 2026-12-05) |
+| `ruta` | `rubrik?`, `text` eller `punkter`, `stil: 'definition'` för en större definitionsruta, `stil: 'bildguide'` ger bildguidens utseende (Titta efter står i bilden, `guide`; Samhälles motorkopia, 2026-12-05) |
 | `jamforelse` | `kolumner: [{rubrik, punkter}]`: två spalter sida vid sida |
 | `formel` | `uttryck`, `forklaring: [[tecken, betydelse], …]` bredvid, eller `forklaring: 'text'` under, i mindre stil. Med text står uttrycket alltid på en rad och krymper om spalten är smal. |
 | `exempel` | `rubrik?` (standard "Exempel"), `rader: [...]` |
@@ -534,10 +534,13 @@ Ingen ritlogik: motorn visar filen.
   `MED_UPPSLAG`), delas aldrig och tar högst 45 % av sidhöjden. En bok med `till` får inte ha bilder, som figurer.
 - Kontrolläget säger till om fil, mått eller beskrivning saknas, och en bild som inte finns anmäls när den ritas.
 - I PDF:en (Ladda ned PDF) står bilden som en figur, med beskrivningen under.
-- **Titta efter** (bildguiden, Enkel): `{typ: 'ruta', stil: 'bildguide', rubrik: '👁 Titta efter', punkter: […]}`
-  direkt före bilden. Utseendet är plattformens `.bildguide`: papper-ljus, mässingskant till vänster, rubriken i
-  mässing. Brytningen: bilden hålls ihop med blocket före, alltså rutan; rutan hålls inte ihop med stycket före den
-  (se PLATTFORMS-ANDRINGAR).
+- **Titta efter** (bildguiden, Enkel; Joachim 2026-12-05, beslut 1): `guide: ['…', '…']` på bilden, punkterna. Motorn
+  ritar dem överst i bildblocket, direkt ovanför bilden, med rubriken "👁 Titta efter" och plattformens `.bildguide`
+  (`b-ruta-bildguide`: papper-ljus, mässingskant till vänster, rubriken i mässing). Guiden och bilden är ett block, så
+  de följer stycket före med figurens regler. Bara Enkel-nivåns data har `guide`. Kontrolläget kräver att `guide` är
+  en lista med text, och i PDF:en står guiden som en ruta före bilden. Bilden tar fortfarande högst 45 % av sidhöjden;
+  guiden och bildtexten kommer till, så blocket kan bli för högt för att rymmas med stycket på en sida (se
+  PLATTFORMS-ANDRINGAR).
 - Texten i en SVG som visas som bild kan inte använda sidans typsnitt: typsnitten bäddas in i SVG:n
   (`verktyg/rita-bilder.js`), och `verktyg/bild-svg-koll.js` mäter att texten är minst 14 px på skärmen och att
   ingen text står utanför bilden eller över en annan.

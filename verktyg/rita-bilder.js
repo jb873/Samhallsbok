@@ -142,10 +142,63 @@ function statsministeromrostning2026() {
   return svg(yS + 44, 'Statsministeromröstningen 30 november 2026: ja 127, nej 158, avstod 63. Gränsen är 175 nej.', s);
 }
 
+// Avsnitt II, B Kommunens pengar: 100 kronor i lön som en liggande stapel, 21 + 11 + 68 (bildlistan avsnitt 2, B).
+// Kommunen och regionen i två toner av samhällets färg, resten neutral grå; till höger, avskilt, de andra inkomsterna.
+function skattenTillKommunOchRegion() {
+  const delar = [['Kommunen', 21, F.accent], ['Regionen', 11, '#9b6f8e'], ['Kvar av lönen', 68, '#cdc8bf']];
+  if (delar.reduce((a, d) => a + d[1], 0) !== 100) throw new Error('skatten: delarna är inte 100');
+  const K = 2.5, Y = 40, BH = 38;                                    // 100 kr = 250 enheter
+  let s = text(2, 26, 'Av 100 kronor i lön', 'rubrik'), x = 0;
+  delar.forEach(([, v, farg]) => { s += `<rect x="${f(x)}" y="${Y}" width="${f(v * K)}" height="${BH}" fill="${farg}"/>`; x += v * K; });
+  // tunna papperslinjer mellan delarna
+  s += [21, 32].map(v => `<line x1="${f(v * K)}" y1="${Y}" x2="${f(v * K)}" y2="${Y + BH}" stroke="${F.papperLjus}" stroke-width="1.5"/>`).join('');
+  // förklaringen under stapeln: färgen, delen och kronorna
+  delar.forEach(([namn, v, farg], i) => {
+    const y = Y + BH + 28 + i * 24;
+    s += `<rect x="0" y="${y - 14}" width="16" height="16" fill="${farg}"/>` + text(24, y, `${namn}: ${v} kr`);
+  });
+  // till höger, avskilt med en lodrät linje
+  const LX = 260, RX = 272;
+  s += `<line x1="${LX}" y1="8" x2="${LX}" y2="154" stroke="${F.dampad}" stroke-width="1.2"/>`;
+  s += text(RX, 26, 'Kommunen får också', 'fet') + text(RX, 49, 'pengar från', 'fet') +
+    text(RX, 84, 'avgifter (förskola,') + text(RX, 107, 'vatten, sophämtning)') + text(RX, 140, 'statsbidrag från staten');
+  s += text(0, 190, 'Kommunal- och regionskatt: ungefär 32 kronor av 100');
+  return svg(198, 'Av 100 kronor i lön går ungefär 21 kronor till kommunen och 11 kronor till regionen.', s);
+}
+
+// Avsnitt II, C Så styrs en kommun: rutorna uppifrån och ned, gränsen mellan politiker och tjänstemän, revisorerna
+// för sig, och motsvarigheten nationellt under rutan (bildlistan avsnitt 2, C)
+function saStyrsEnKommun() {
+  const BH = 30;
+  const ruta = (x, y, b, namn) => `<rect x="${x}" y="${y}" width="${b}" height="${BH}" rx="4" fill="${F.papperLjus}" stroke="${F.black}" stroke-width="1.5"/>` +
+    text(x + b / 2, y + 21, namn, 'fet', 'middle');
+  let s = '';
+  // Invånarna väljer fullmäktige
+  s += ruta(110, 2, 120, 'Invånarna') + rakPil(170, 34, 170, 64, F.accent) + text(180, 55, 'väljer');
+  // Kommunfullmäktige (riksdagen) och revisorerna till höger, avskilda
+  s += ruta(75, 66, 190, 'Kommunfullmäktige') + text(170, 115, 'riksdagen', 'makt', 'middle');
+  s += `<rect x="300" y="56" width="132" height="56" rx="4" fill="${F.papperLjus}" stroke="${F.black}" stroke-width="1.5"/>` +
+    text(366, 78, 'Revisorerna', 'fet', 'middle') + text(366, 101, 'granskar', '', 'middle');
+  // fullmäktige utser kommunstyrelsen och nämnderna
+  s += rakPil(130, 98, 75, 148, F.accent) + rakPil(210, 98, 366, 148, F.accent) + text(170, 146, 'utser', '', 'middle');
+  s += ruta(0, 150, 150, 'Kommunstyrelsen') + text(75, 199, 'regeringen', 'makt', 'middle');
+  s += ruta(306, 150, 120, 'Nämnderna') + text(366, 199, 'utskott och', 'makt', 'middle') + text(366, 222, 'departement', 'makt', 'middle');
+  // en tunn linje mellan kommunstyrelsen och nämnderna: leder och samordnar
+  s += `<line x1="150" y1="168" x2="306" y2="168" stroke="${F.dampad}" stroke-width="1.2"/>` + text(228, 190, 'leder och samordnar', '', 'middle');
+  // gränsen mellan politiker och tjänstemän, och förvaltningarna under den
+  s += `<line x1="0" y1="240" x2="${W}" y2="240" stroke="${F.black}" stroke-width="1.5" stroke-dasharray="6 4"/>` +
+    text(0, 232, 'Politiker (valda)', 'dampad') + text(0, 262, 'Tjänstemän (anställda)', 'dampad');
+  s += rakPil(130, 182, 215, 270, F.accent) + rakPil(320, 182, 300, 270, F.accent);
+  s += ruta(190, 272, 140, 'Förvaltningarna');
+  return svg(304, 'Invånarna väljer fullmäktige, som utser kommunstyrelsen och nämnderna. Politikerna beslutar, och tjänstemännen i förvaltningen genomför.', s);
+}
+
 const BILDER = [
   ['beslutsfattande/sveriges-styrelseskick/bilder/makten-utgar-fran-folket.svg', maktenUtgarFranFolket],
   ['beslutsfattande/sveriges-styrelseskick/bilder/riksdagen-2026.svg', riksdagen2026],
-  ['beslutsfattande/sveriges-styrelseskick/bilder/statsministeromrostning-2026.svg', statsministeromrostning2026]
+  ['beslutsfattande/sveriges-styrelseskick/bilder/statsministeromrostning-2026.svg', statsministeromrostning2026],
+  ['beslutsfattande/kommun-och-region/bilder/skatten-till-kommun-och-region.svg', skattenTillKommunOchRegion],
+  ['beslutsfattande/kommun-och-region/bilder/sa-styrs-en-kommun.svg', saStyrsEnKommun]
 ];
 for (const [fil, rita] of BILDER) {
   const ut = path.join(ROT, fil), innehall = rita();

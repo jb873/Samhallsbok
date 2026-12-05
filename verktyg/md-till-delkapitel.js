@@ -24,9 +24,10 @@
 //
 // Bilderna (Joachim 2026-12-05): avsnittets bildlista (bildlista: i AVSNITT, ordagrant i kallor/<kapitel>/) ger en bild
 // per text – "## A Titel" med **Filnamn:**, **Placering:** (rubriken i Standard och i Enkel, i den ordningen, inom
-// citattecken), **Bildtext:** och **Titta efter (Enkel):** med punkterna. Bilden står efter det sista stycket under
-// rubriken, i Standard och Enkel (Fördjupningens bilder görs senare); i Enkel står rutan "👁 Titta efter"
-// (stil: 'bildguide') direkt före. Blocktypen bild: {fil: 'bilder/<fil>', bredd, hojd (ur filen), beskrivning, bildtext}.
+// citattecken; eller en rubrik och "(Standard och Enkel)" i raden), **Bildtext:** och **Titta efter (Enkel):** med
+// punkterna. Bilden står efter det sista stycket under rubriken, i Standard och Enkel (Fördjupningens bilder görs
+// senare). Blocktypen bild: {fil: 'bilder/<fil>', bredd, hojd (ur filen), beskrivning, bildtext}; i Enkel också guide: punkterna under Titta efter, som motorn ritar överst i
+// bildblocket (Joachim 2026-12-05, beslut 1: guiden är en del av bildblocket, ingen egen ruta före).
 // Bildlistan har ingen beskrivning (alt-text): den står i bilder: i AVSNITT. bilder: kan också byta filnamnet.
 //
 // Verktyget prövar till sist att varje text står ordagrant i boken (orden i följd, utan markeringarna) och att inget
@@ -76,6 +77,24 @@ const AVSNITT = [
       { id: 'riksdagen-och-valen', fil: 'beslutsfattande-1-2-riksdagen-och-valen', nr: '1.2', standard: 'v2' },
       { id: 'fran-forslag-till-beslut', fil: 'beslutsfattande-1-3-fran-forslag-till-beslut', nr: '1.3', standard: 'v2' },
       { id: 'regeringen-och-myndigheterna', fil: 'beslutsfattande-1-4-regeringen-och-myndigheterna', nr: '1.4', standard: 'v2' }
+    ] },
+  // Avsnitt II (arbetsorder 2026-12-05), byggt som avsnitt I: Standard är v2 i alla fyra texterna; elevboken v5,
+  // delkapitel 2 (avsnitt I byggs fortfarande ur v4). Bildlistan v2 ordagrant; filnamnen som i listan.
+  { mapp: 'beslutsfattande/kommun-och-region', kallor: 'kallor/beslutsfattande', del: 2, romersk: 'II',
+    delkapitelId: 'sam-beslutsfattande-kommun-och-region', titel: 'Kommun och region', kapitel: 'Beslutsfattande',
+    elevbok: 'elevbok-beslutsfattande-v5.md', fragaPrefix: 'q_b2',
+    bildlista: 'bildlista-beslutsfattande-avsnitt2-v2.md',
+    bilder: {
+      A: { beskrivning: 'Infografik med rubriken "Vem ansvarar för vad?" i tre kolumner. Kommunen: invånarna väljer politikerna; en skola, ett bibliotek och en brandbil; skola och förskola, äldreomsorg och socialtjänst, vatten, sopor och räddningstjänst. Regionen: invånarna väljer politikerna; en vårdcentral, en buss vid en hållplats och ett sjukhus; sjukvård, kollektivtrafik och regional utveckling. Länsstyrelsen: regeringen utser landshövdingen; en äldre stenbyggnad med en flagga; arbetar åt staten och ser till att statens beslut följs. Nederst: Kommunen och regionen styrs av invånarnas egna politiker, men inom ramar som riksdagen sätter.' },
+      B: { beskrivning: 'Liggande stapel som föreställer 100 kronor i lön: 21 kronor till kommunen, 11 kronor till regionen och 68 kronor kvar av lönen. Under stapeln: kommunal- och regionskatt, ungefär 32 kronor av 100. Till höger, avskilt: kommunen får också pengar från avgifter, till exempel för förskola, vatten och sophämtning, och statsbidrag från staten.' },
+      C: { beskrivning: 'Modell uppifrån och ned: Invånarna väljer kommunfullmäktige, som motsvarar riksdagen. Fullmäktige utser kommunstyrelsen, som motsvarar regeringen, och nämnderna, som motsvarar utskott och departement. En linje mellan dem visar att kommunstyrelsen leder och samordnar. En streckad linje skiljer politikerna, som är valda, från tjänstemännen i förvaltningarna, som är anställda. Till höger om fullmäktige står revisorerna, som granskar.' },
+      D: { beskrivning: 'Kollage i fyra rutor. Lämna ett förslag: en tonåring skriver i mobilen vid köksbordet, och genom fönstret syns en mörk cykelväg. Tycka till före beslutet: invånare i olika åldrar sätter lappar på en karta över en park medan en kommunanställd lyssnar. Rösta i en fråga: en person lägger en valsedel i en urna i en röstlokal. Väcka debatt: en journalist intervjuar två unga utanför en fritidsgård. Nederst: Mellan valen kan alla påverka – även du.' }
+    },
+    texter: [
+      { id: 'kommuner-och-regioner', fil: 'beslutsfattande-2-1-kommuner-och-regioner', nr: '2.1', standard: 'v2' },
+      { id: 'kommunens-pengar', fil: 'beslutsfattande-2-2-kommunens-pengar', nr: '2.2', standard: 'v2' },
+      { id: 'sa-styrs-en-kommun', fil: 'beslutsfattande-2-3-sa-styrs-en-kommun', nr: '2.3', standard: 'v2' },
+      { id: 'att-paverka-lokalt', fil: 'beslutsfattande-2-4-att-paverka-lokalt', nr: '2.4', standard: 'v2' }
     ] }
 ];
 // Standard är <namn>-v3.md, om inte texten anger en annan version (standard: 'v2')
@@ -147,6 +166,8 @@ function lasBildlista(fil, a, titlar) {
     if ((m = t.match(/^\*\*Filnamn:\*\* `([^`]+)`$/))) { akt.filnamn = m[1]; continue; }
     if ((m = t.match(/^\*\*Placering:\*\* (.+)$/))) {
       const citat = [...m[1].matchAll(/"([^"]+)"/g)].map(x => x[1]);
+      // en rubrik för båda nivåerna: "…" … (Standard och Enkel) (bildlistan avsnitt 2)
+      if (citat.length === 1 && /\(Standard och Enkel\)/.test(m[1])) citat.push(citat[0]);
       if (citat.length !== 2) stopp(`${namn}: Placering i ${Object.keys(ut).pop()} har ${citat.length} rubriker inom citattecken, inte två (Standard, Enkel)`);
       [akt.standard, akt.enkel] = citat; continue;
     }
@@ -176,7 +197,7 @@ function bildMatt(fil) {
   stopp(`${path.relative(ROT, fil)}: bildens mått går inte att läsa`);
   return [0, 0];
 }
-// Bilden (och i Enkel rutan Titta efter) efter det sista stycket under rubriken
+// Bilden efter det sista stycket under rubriken
 function placeraBild(t, kalla, rubrik, nya) {
   const i = t.block.findIndex(b => b.typ === 'rubrik' && b.text === rubrik);
   if (i < 0) { stopp(`${kalla}: bildlistans rubrik "${rubrik}" finns inte i texten`); return; }
@@ -186,10 +207,9 @@ function placeraBild(t, kalla, rubrik, nya) {
   t.block.splice(j, 0, ...nya);
 }
 const blockJs = x => x.typ === 'bild'
-  ? `{ typ: 'bild', fil: ${q(x.fil)}, bredd: ${x.bredd}, hojd: ${x.hojd},\n          beskrivning: ${q(x.beskrivning)},\n          bildtext: ${q(x.bildtext)} }`
-  : x.typ === 'ruta'
-    ? `{ typ: 'ruta', stil: ${q(x.stil)}, rubrik: ${q(x.rubrik)}, punkter: [\n${x.punkter.map(p => '          ' + q(p)).join(',\n')}\n        ] }`
-    : `{ typ: '${x.typ}', text: ${q(x.text)} }`;
+  ? `{ typ: 'bild', fil: ${q(x.fil)}, bredd: ${x.bredd}, hojd: ${x.hojd},\n          beskrivning: ${q(x.beskrivning)},\n          bildtext: ${q(x.bildtext)}` +
+    (x.guide ? `,\n          guide: [\n${x.guide.map(p => '            ' + q(p)).join(',\n')}\n          ]` : '') + ' }'
+  : `{ typ: '${x.typ}', text: ${q(x.text)} }`;
 
 function skrivNiva(niva, text, t, kalla, kapitel) {
   const b = [`{ typ: 'ruta', rubrik: '🎯 Kärnpunkter', punkter: [\n${t.karnpunkter.map(p => '          ' + q(p)).join(',\n')}\n        ] }`,
@@ -366,7 +386,7 @@ function provaOrdagrant(fil, kallord, innehall) {
   global.Bok = { niva: (_, x) => { d = x; } };
   new Function(innehall)();
   const a = d.avsnitt[0];
-  const bok = a.block.filter(b => b.typ !== 'bild' && b.stil !== 'bildguide').flatMap(b => b.punkter || (b.typ === 'lank' ? [] : [b.text])).flatMap(ord);
+  const bok = a.block.filter(b => b.typ !== 'bild').flatMap(b => b.punkter || (b.typ === 'lank' ? [] : [b.text])).flatMap(ord);
   if (bok.join(' ') !== kallord.join(' ')) {
     const k = bok.findIndex((w, i) => w !== kallord[i]);
     stopp(`${fil}: står inte ordagrant – första skillnaden vid ord ${k + 1}: boken "${bok.slice(k, k + 5).join(' ')}", källan "${kallord.slice(k, k + 5).join(' ')}"`);
@@ -394,8 +414,8 @@ for (const a of AVSNITT) {
         if (!extra.beskrivning) stopp(`${a.mapp}: bilden ${filnamn} har ingen beskrivning (bilder: i AVSNITT)`);
         const [bredd, hojd] = fs.existsSync(bildfil) ? bildMatt(bildfil) : [0, 0];
         const bild = { typ: 'bild', fil: 'bilder/' + filnamn, bredd, hojd, beskrivning: extra.beskrivning || '', bildtext: bl.bildtext };
-        placeraBild(t, kalla, niva.id === 'enkel' ? bl.enkel : bl.standard, niva.id === 'enkel'
-          ? [{ typ: 'ruta', stil: 'bildguide', rubrik: '👁 Titta efter', punkter: bl.titta }, bild] : [bild]);
+        if (niva.id === 'enkel') bild.guide = bl.titta;
+        placeraBild(t, kalla, niva.id === 'enkel' ? bl.enkel : bl.standard, [bild]);
       }
       if (titel && t.titel !== titel) stopp(`${kalla}: titeln "${t.titel}", på andra nivåer "${titel}"`);
       titel = titel || t.titel;

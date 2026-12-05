@@ -561,7 +561,12 @@
   // {typ: 'bild', fil, bredd, hojd, beskrivning, bildtext?}. Figurens regler: står på samma sida och samma uppslag som
   // blocket före (MED_STYCKET, MED_UPPSLAG), delas aldrig och tar högst 45 % av sidhöjden; bredden räknas ur sidhöjden
   // och måtten, så att höjden är känd utan att bilden laddats (som uppgiftens bild). beskrivning är bildens alt-text.
+  // guide (Joachim 2026-12-05, beslut 1): punkterna "👁 Titta efter", överst i blocket direkt ovanför bilden, med
+  // bildguidens utseende (b-ruta-bildguide). Bara Enkel-nivåns data har guide; guiden och bilden är ett block, så de
+  // följer stycket före med figurens regler.
   blocktyper.bild = d => h('figure', { class: 'b-figur b-bild', style: `--kvot: ${(d.bredd / d.hojd).toFixed(4)}` },
+    d.guide && d.guide.length && h('aside', { class: 'b-ruta b-ruta-bildguide b-bild-guide' },
+      h('h4', { html: symboler(inline('👁 Titta efter')) }), lista(d.guide)),
     h('img', { src: d.fil, width: d.bredd, height: d.hojd, alt: d.beskrivning || '', decoding: 'async',
       onerror: () => anmal(`bilden ”${d.fil}” finns inte`) }),
     d.bildtext && h('figcaption', { html: inline(d.bildtext) }));
@@ -2399,7 +2404,8 @@
     if (b.typ === 'tabell') return (b.rader || []).map(r => ({ typ: 'p', text: r.join(' – ') })).concat(b.fotnot ? [{ typ: 'p', text: b.fotnot }] : []);
     if (b.typ === 'formel') return { typ: 'p', text: b.uttryck + (typeof b.forklaring === 'string' ? ' – ' + b.forklaring : '') };
     if (b.typ === 'figur') return { typ: 'figur', b };
-    if (b.typ === 'bild') return { typ: 'figur', b: { bild: b.fil, beskrivning: b.beskrivning, bildtext: b.bildtext } };
+    if (b.typ === 'bild') return [b.guide && b.guide.length && { typ: 'ruta', rubrik: '👁 Titta efter', punkter: b.guide },
+      { typ: 'figur', b: { bild: b.fil, beskrivning: b.beskrivning, bildtext: b.bildtext } }].filter(Boolean);
     return null;
   }
   function pdfModell() {
@@ -2477,6 +2483,8 @@
       if (b.typ === 'figur' && !figurer[b.namn]) ut.problem.push(`${kalla}: figuren ”${b.namn}” finns inte`);
       // bilden (2026-12-05): fil, måtten och beskrivningen (alt-texten) krävs
       if (b.typ === 'bild' && (!b.fil || !(b.bredd > 0) || !(b.hojd > 0) || !b.beskrivning)) ut.problem.push(`${kalla}: bilden ”${b.fil || ''}” saknar fil, bredd, hojd eller beskrivning`);
+      if (b.typ === 'bild' && b.guide !== undefined && !(Array.isArray(b.guide) && b.guide.length && b.guide.every(x => typeof x === 'string' && x.trim())))
+        ut.problem.push(`${kalla}: bildens guide (”${b.fil || ''}”) ska vara en lista med punkter (text)`);
       // en övning (arbetsorder 2026-11-23): ett id (elevens svar sparas på det), facit på varje rad, och prompten med platshållaren
       if (b.typ === 'uppgift') ut.problem.push(`${kalla}: övningen ”${b.id || ''}” har ett okänt slag ”${b.slag}” (kryss, lucktext, flerval, urval, matchning, oppen, bild, citat eller tabell) eller inga rader`);
       if (b.uppgift && bok.poster.find(x => x.b && x.b.uppgift === b.uppgift) === p) {

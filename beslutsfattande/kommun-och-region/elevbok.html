@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="sv">
+<!-- Elevboken för avsnitt II. Kommun och region: plattformens elevbok (plattform/, ordagrant ur Fysikbok 0c26430, som är
+     Geografibok cd9251d med prefixet som parameter – se bokskal/README.md, "Elevboken") med frågorna i data/fragor.json.
+     SKRIVEN AV verktyg/md-till-delkapitel.js ur kallor/beslutsfattande/elevbok-beslutsfattande-v5.md – ändra inte här. Inledningen ordagrant
+     överst, sedan delarna A–D (källans 2.1–2.2–2.3–2.4) och sist Resonera. Fliken Elevboken och länken
+     inifrån boken öppnar sidan inbäddad (?embed=1): då visas inte bannern. Svaren sparas under prefixet sam-elev-.
+     PILOT (2026-12-03, v2 2026-12-04): js/elevbok-bok.js visar frågorna i läsbokens bokformat, uppslag med en fråga
+     per blad och ✦ AI-hjälp vid frågan. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elevboken – Kommun och region</title>
+<script>
+  // Inbäddad (fliken och länken inifrån boken): bara frågorna – klassen sätts innan sidan ritas
+  if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('inbaddad');
+</script>
+<link rel="stylesheet" href="../../bokskal/bok.css">
+<link rel="stylesheet" href="../../plattform/css/elevbok.css">
+<link rel="stylesheet" href="../../css/bok-samhalle.css">
+<link rel="stylesheet" href="../../css/elevbok-bok.css">
+</head>
+<body>
+<header class="hero-banner">
+  <div class="hero-inner">
+    <nav class="brodsmulor" aria-label="Brödsmulor">
+      <a href="../../index.html">Samhällskunskap</a><span class="skiljare" aria-hidden="true">›</span>
+      <a href="../index.html">Beslutsfattande</a><span class="skiljare" aria-hidden="true">›</span>
+      <a href="index.html"><span class="nr">2</span>. Kommun och region</a><span class="skiljare" aria-hidden="true">›</span>
+      <span class="aktuell" aria-current="page">Elevboken</span>
+    </nav>
+    <span class="avsnitt-label">Avsnitt II</span>
+    <h1>Elevboken</h1>
+    <p class="subtitel">— Kommun och region —</p>
+  </div>
+</header>
+<main class="sida elevbok-sida">
+  <div id="elevdata-verktyg"></div>
+  <section class="elevbok-inledning">
+    <p>Elevboken följer kapitlet Beslutsfattande i den digitala boken. Varje sida hör till en text. Svara med egna ord.</p>
+    <p>Frågorna är av fyra slag:</p>
+    <ul>
+      <li><strong>Begrepp</strong> – förklara ordet med egna ord.</li>
+      <li><strong>Beskriv</strong> – beskriv vad något är eller hur det går till.</li>
+      <li><strong>Redogör</strong> – förklara utförligt och visa att du förstår sammanhanget.</li>
+      <li><strong>Resonera</strong> – en fråga i slutet av varje delkapitel. Skriv ett stycke per argument (påstående – förtydligande – led) och avsluta med en avvägning.</li>
+    </ul>
+  </section>
+  <section class="underdel sektion-avgransare" data-underdel-id="a1_kommuner_och_regioner">
+    <div class="litet-ornament" aria-hidden="true">✦</div>
+    <h2 class="sektion-label"><span class="underdel-bokstav">A</span> Kommuner och regioner har självstyre</h2>
+    <div class="elevbok-fragor">
+      <p class="laddar-fragor">Laddar frågor …</p>
+    </div>
+  </section>
+  <section class="underdel sektion-avgransare" data-underdel-id="a2_kommunens_pengar">
+    <div class="litet-ornament" aria-hidden="true">✦</div>
+    <h2 class="sektion-label"><span class="underdel-bokstav">B</span> Kommunens pengar</h2>
+    <div class="elevbok-fragor">
+      <p class="laddar-fragor">Laddar frågor …</p>
+    </div>
+  </section>
+  <section class="underdel sektion-avgransare" data-underdel-id="a3_sa_styrs_en_kommun">
+    <div class="litet-ornament" aria-hidden="true">✦</div>
+    <h2 class="sektion-label"><span class="underdel-bokstav">C</span> Så styrs en kommun</h2>
+    <div class="elevbok-fragor">
+      <p class="laddar-fragor">Laddar frågor …</p>
+    </div>
+  </section>
+  <section class="underdel sektion-avgransare" data-underdel-id="a4_att_paverka_lokalt">
+    <div class="litet-ornament" aria-hidden="true">✦</div>
+    <h2 class="sektion-label"><span class="underdel-bokstav">D</span> Att påverka lokalt</h2>
+    <div class="elevbok-fragor">
+      <p class="laddar-fragor">Laddar frågor …</p>
+    </div>
+  </section>
+  <section class="underdel sektion-avgransare" data-underdel-id="a5_resonera">
+    <div class="litet-ornament" aria-hidden="true">✦</div>
+    <h2 class="sektion-label">Resonera – avsnitt II</h2>
+    <div class="elevbok-fragor">
+      <p class="laddar-fragor">Laddar frågor …</p>
+    </div>
+  </section>
+  <p class="footnote">© 2026 Joachim Björkman</p>
+</main>
+<script>
+  // Plattformens parametrar. Samhällets prefix (sam-elev-), så att svaren inte blandas med geografins och fysikens på
+  // samma ursprung (jb873.github.io). ?prova=prefix är grindens negativa prov: då används plattformens standard.
+  window.ELEVBOK_PREFIX = /[?&]prova=prefix(&|$)/.test(location.search) ? 'geo-elev-' : 'sam-elev-';
+  const AVSNITT_ID = 'a1_kommuner_och_regioner';
+  const DELKAPITEL_ID = 'sam-beslutsfattande-kommun-och-region';
+</script>
+<script src="../../plattform/js/elevbok.js"></script>
+<script src="../../plattform/js/avsnitt.js"></script>
+<script src="../../plattform/js/egna-fragor.js" defer></script>
+<script src="../../plattform/js/avsnitt-elevbok.js" defer></script>
+<script src="../../plattform/js/elevdata-overforing.js" defer></script>
+<!-- PILOT (Joachim 2026-12-03, v2 2026-12-04): elevboken i läsbokens bokformat, uppslag med en fråga per blad
+     (js/elevbok-bok.js); motorn laddas för AI-återkopplingen (Bok.kopieraTillAI), den bygger ingen bok här -->
+<script src="../../bokskal/bok.js" defer></script>
+<script src="../../js/elevbok-bok.js" defer></script>
+<script>
+  // Spara mitt arbete / Ladda från fil: bara samhällets nycklar för det här avsnittet
+  addEventListener('DOMContentLoaded', () => ElevdataOverforing.montera(document.getElementById('elevdata-verktyg'),
+    { scope: 'kapitel', scopeId: DELKAPITEL_ID, amne: 'samhallskunskap' }));
+</script>
+</body>
+</html>
