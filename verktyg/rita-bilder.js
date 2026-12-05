@@ -193,12 +193,114 @@ function saStyrsEnKommun() {
   return svg(304, 'Invånarna väljer fullmäktige, som utser kommunstyrelsen och nämnderna. Politikerna beslutar, och tjänstemännen i förvaltningen genomför.', s);
 }
 
+// Avsnitt III, A EU:s framväxt: kartan över Europa i fyra toner efter året landet gick med, Storbritannien som
+// lämnade, Ukraina som kandidatland och Sverige markerat (bildlistan avsnitt 3, A). Geodata: Natural Earth, Admin 0 –
+// Countries 1:50 milj. (public domain), utdraget i verktyg/kartdata/europa-ne50m.json (verktyg/kartdata/hamta-europa.js).
+// Lambertprojektion med lika ytor kring 10° Ö, 52° N (som EU:s egna kartor, ETRS89-LAEA), klippt till rutan.
+const EU_GRUPPER = [                                                 // mörkast först; årtalen i förklaringen
+  ['1957', ['BEL', 'FRA', 'ITA', 'LUX', 'NLD', 'DEU']],
+  ['1973–1986', ['DNK', 'IRL', 'GRC', 'ESP', 'PRT']],
+  ['1995', ['SWE', 'FIN', 'ALD', 'AUT']],                            // Åland är ett eget område i Natural Earth
+  ['2004–2013', ['EST', 'LVA', 'LTU', 'POL', 'CZE', 'SVK', 'HUN', 'SVN', 'CYP', 'CYN', 'MLT', 'BGR', 'ROU', 'HRV']]
+];
+const EU_TONER = ['#5b2f4e', '#86587a', '#b28aa7', '#dbbfd2'];       // accenten och tre ljusare toner av den
+function euVaxerFram() {
+  const antal = EU_GRUPPER.reduce((a, g) => a + g[1].filter(x => !['ALD', 'CYN'].includes(x)).length, 0);
+  if (antal !== 27) throw new Error(`kartan: ${antal} EU-länder, inte 27`);
+  const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'kartdata', 'europa-ne50m.json'), 'utf8'));
+  const R = Math.PI / 180, L0 = 10 * R, P0 = 52 * R;
+  // rutan i km från projektionens mitt: Finlands nordspets till Malta och Kreta, Atlanten till vänster för förklaringen
+  const KM = { x0: -3539, y0: -2105, skala: 0.0765 }, TOPP = 26, H = 330, KH = H - TOPP;
+  const proj = ([l, p]) => { l *= R; p *= R;
+    const k = Math.sqrt(2 / (1 + Math.sin(P0) * Math.sin(p) + Math.cos(P0) * Math.cos(p) * Math.cos(l - L0))) * 6371;
+    return [(k * Math.cos(p) * Math.sin(l - L0) - KM.x0) * KM.skala,
+      TOPP + (-k * (Math.cos(P0) * Math.sin(p) - Math.sin(P0) * Math.cos(p) * Math.cos(l - L0)) - KM.y0) * KM.skala]; };
+  // klipp till kartans ruta (lite utanför, så att kanterna inte syns) och gallra punkter tätare än 0,35 enheter
+  const M = 4, sx = (a, b, x) => [x, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])], sy = (a, b, y) => [a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]), y];
+  const klippRing = ring => {
+    const kanter = [[p => p[0] >= -M, (a, b) => sx(a, b, -M)], [p => p[0] <= W + M, (a, b) => sx(a, b, W + M)],
+      [p => p[1] >= TOPP - M, (a, b) => sy(a, b, TOPP - M)], [p => p[1] <= H + M, (a, b) => sy(a, b, H + M)]];
+    let ut = ring;
+    for (const [inne, skar] of kanter) { const in_ = ut; ut = [];
+      for (let i = 0; i < in_.length; i++) { const a = in_[i], b = in_[(i + 1) % in_.length];
+        if (inne(b)) { if (!inne(a)) ut.push(skar(a, b)); ut.push(b); } else if (inne(a)) ut.push(skar(a, b)); } }
+    return ut;
+  };
+  const gallra = ring => ring.filter((p, i) => i === 0 || Math.hypot(p[0] - ring[i - 1][0], p[1] - ring[i - 1][1]) >= 0.35);
+  const yta = ring => Math.abs(ring.reduce((a, p, i) => { const q = ring[(i + 1) % ring.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+  const land = a3 => { const l = data.lander.find(x => x.a3 === a3); if (!l) throw new Error('kartan: ' + a3 + ' saknas'); return l; };
+  const d = l => l.ytor.map(y => y.map(r => gallra(klippRing(r.map(proj)))).filter(r => r.length >= 3 && (yta(r) >= 0.6 || l.a3 === 'MLT')))
+    .filter(y => y.length).map(y => y.map(r => 'M' + r.map(p => f(p[0]) + ' ' + f(p[1])).join('L') + 'Z').join('')).join('');
+  const ton = {}; EU_GRUPPER.forEach(([, l], i) => l.forEach(a3 => { ton[a3] = EU_TONER[i]; }));
+  const GRA = '#cfcbc4', HAV = '#e2eaec', GRANS = '#f8f5ee';
+  let s = `<defs><clipPath id="ruta"><rect y="${TOPP}" width="${W}" height="${KH}"/></clipPath>` +
+    `<pattern id="lamnat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${GRA}"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8d877e" stroke-width="2"/></pattern></defs>`;
+  s += text(2, 20, 'Så har EU vuxit', 'rubrik');
+  s += `<g clip-path="url(#ruta)"><rect y="${TOPP}" width="${W}" height="${KH}" fill="${HAV}"/>`;
+  for (const l of data.lander) {
+    const vd = d(l); if (!vd || l.a3 === 'MLT') continue;
+    s += `<path d="${vd}" fill="${l.a3 === 'GBR' ? 'url(#lamnat)' : ton[l.a3] || GRA}" stroke="${GRANS}" stroke-width=".6" stroke-linejoin="round"/>`;
+  }
+  // Storbritannien och Ukraina streckade, Sverige med en markerad kontur
+  s += `<path d="${d(land('GBR'))}" fill="none" stroke="${F.black}" stroke-width="1.1" stroke-dasharray="3 2"/>`;
+  s += `<path d="${d(land('UKR'))}" fill="none" stroke="${F.black}" stroke-width=".9" stroke-dasharray="3 2"/>`;
+  // Malta är för litet för kartan: ön utan gränslinje och en tunn ring runt den
+  const mt = proj([14.42, 35.9]);
+  s += `<path d="${d(land('MLT'))}" fill="${ton.MLT}"/><circle cx="${f(mt[0])}" cy="${f(mt[1])}" r="4.5" fill="none" stroke="${F.dampad}" stroke-width=".9"/>`;
+  s += `<path d="${d(land('SWE'))}" fill="none" stroke="${F.massing}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  s += '</g>';
+  // texterna, med en ljus kant mot kartan
+  const halo = ` stroke="${GRANS}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"`;
+  const [ux, uy] = proj([31.5, 49.1]); s += text(ux, uy + 6, 'Kandidatland', '', 'middle', halo);
+  const [gx, gy] = proj([-8.4, 57.4]); s += text(gx, gy, 'Lämnade 2020', '', 'end', halo);
+  const [sx0, sy0] = proj([14.6, 61.4]), tx = 206, ty = 86;
+  s += `<line x1="${tx + 3}" y1="${ty - 5}" x2="${f(sx0)}" y2="${f(sy0)}" stroke="${F.black}" stroke-width="1"/>`;
+  s += text(tx, ty, 'Sverige 1995', 'fet', 'end', halo);
+  // förklaringen i Atlanten, till vänster
+  EU_GRUPPER.forEach(([ar], i) => { const y = 186 + i * 25;
+    s += `<rect x="4" y="${y - 14}" width="18" height="16" fill="${EU_TONER[i]}" stroke="${F.dampad}" stroke-width=".6"/>` + text(28, y, ar, '', 'start', halo); });
+  return svg(H, 'Karta över Europa: EU har vuxit i steg från sex länder 1957 till 27. Sverige blev medlem 1995, Storbritannien lämnade 2020 och Ukraina är kandidatland.', s);
+}
+
+// Avsnitt III, C EU:s institutioner och lagar: kommissionen föreslår, parlamentet och ministerrådet förhandlar och
+// beslutar, och lagen är en förordning eller ett direktiv; Europeiska rådet och EU-domstolen vid sidan, var och en
+// avskild med en lodrät linje (bildlistan avsnitt 3, C). Mittraden behöver hela bredden (rutornas namn och
+// "förhandlar" mellan dem), så sidan står bredvid kommissionen överst och bredvid den nya lagen nederst.
+function saBlirEnEuLagTill() {
+  const ruta = (x, y, b, h) => `<rect x="${x}" y="${y}" width="${b}" height="${h}" rx="4" fill="${F.papperLjus}" stroke="${F.black}" stroke-width="1.5"/>`;
+  const dubbelPil = (x1, x2, y, farg) => `<line x1="${x1 + 8}" y1="${y}" x2="${x2 - 8}" y2="${y}" stroke="${farg}" stroke-width="2"/>` +
+    pilspets(x1, y, Math.PI, farg) + pilspets(x2, y, 0, farg);
+  let s = '';
+  // kommissionen överst
+  s += ruta(55, 2, 200, 76) + text(155, 25, 'Kommissionen', 'fet', 'middle') + text(155, 48, 'föreslår lagar', '', 'middle') +
+    text(155, 70, 'arbetar för hela EU', 'dampad', 'middle');
+  // två pilar ned till parlamentet och ministerrådet
+  s += rakPil(115, 80, 80, 116, F.accent) + rakPil(205, 80, 345, 116, F.accent);
+  s += ruta(0, 118, 160, 66) + text(80, 143, 'Europaparlamentet', 'fet', 'middle') + text(80, 170, 'väljs av medborgarna', 'dampad', 'middle');
+  s += ruta(270, 118, 170, 78) + text(355, 141, 'Ministerrådet', 'fet', 'middle') + text(355, 164, 'ministrar från', 'dampad', 'middle') +
+    text(355, 187, 'ländernas regeringar', 'dampad', 'middle');
+  s += dubbelPil(162, 268, 158, F.accent) + text(215, 148, 'förhandlar', '', 'middle');
+  // från båda ned till den nya lagen, som delar sig i två rader
+  s += rakPil(80, 186, 105, 216, F.accent) + rakPil(330, 198, 220, 216, F.accent);
+  s += ruta(40, 218, 220, 110) + text(150, 240, 'Ny EU-lag', 'fet', 'middle');
+  s += `<line x1="40" y1="249" x2="260" y2="249" stroke="${F.black}" stroke-width="1"/><line x1="40" y1="276" x2="260" y2="276" stroke="${F.dampad}" stroke-width=".8"/>`;
+  s += text(150, 268, 'Förordning: gäller direkt', '', 'middle') + text(150, 297, 'Direktiv: varje land', '', 'middle') + text(150, 320, 'inför i sina lagar', '', 'middle');
+  // vid sidan: Europeiska rådet överst och EU-domstolen nederst, avskilda med en lodrät linje
+  s += `<line x1="298" y1="4" x2="298" y2="76" stroke="${F.dampad}" stroke-width="1.2"/>` +
+    text(310, 25, 'Europeiska rådet', 'fet') + text(310, 48, 'drar upp', '') + text(310, 70, 'riktningen', '');
+  s += `<line x1="298" y1="224" x2="298" y2="324" stroke="${F.dampad}" stroke-width="1.2"/>` +
+    text(310, 262, 'EU-domstolen', 'fet') + text(310, 285, 'dömer i tvister', '');
+  return svg(330, 'Kommissionen föreslår en lag. Europaparlamentet och ministerrådet förhandlar och beslutar. Lagen blir en förordning eller ett direktiv.', s);
+}
+
 const BILDER = [
   ['beslutsfattande/sveriges-styrelseskick/bilder/makten-utgar-fran-folket.svg', maktenUtgarFranFolket],
   ['beslutsfattande/sveriges-styrelseskick/bilder/riksdagen-2026.svg', riksdagen2026],
   ['beslutsfattande/sveriges-styrelseskick/bilder/statsministeromrostning-2026.svg', statsministeromrostning2026],
   ['beslutsfattande/kommun-och-region/bilder/skatten-till-kommun-och-region.svg', skattenTillKommunOchRegion],
-  ['beslutsfattande/kommun-och-region/bilder/sa-styrs-en-kommun.svg', saStyrsEnKommun]
+  ['beslutsfattande/kommun-och-region/bilder/sa-styrs-en-kommun.svg', saStyrsEnKommun],
+  ['beslutsfattande/eu/bilder/eu-vaxer-fram.svg', euVaxerFram],
+  ['beslutsfattande/eu/bilder/sa-blir-en-eu-lag-till.svg', saBlirEnEuLagTill]
 ];
 for (const [fil, rita] of BILDER) {
   const ut = path.join(ROT, fil), innehall = rita();

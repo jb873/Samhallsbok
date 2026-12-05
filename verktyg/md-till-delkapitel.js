@@ -26,7 +26,8 @@
 // per text – "## A Titel" med **Filnamn:**, **Placering:** (rubriken i Standard och i Enkel, i den ordningen, inom
 // citattecken; eller en rubrik och "(Standard och Enkel)" i raden), **Bildtext:** och **Titta efter (Enkel):** med
 // punkterna. Bilden står efter det sista stycket under rubriken, i Standard och Enkel (Fördjupningens bilder görs
-// senare). Blocktypen bild: {fil: 'bilder/<fil>', bredd, hojd (ur filen), beskrivning, bildtext}; i Enkel också guide: punkterna under Titta efter, som motorn ritar överst i
+// senare); säger placeringen "efter det första stycket" står den efter det första, och stycke: { <nivå>: nr } i bilder:
+// i AVSNITT sätter stycket för en nivå (avsnitt III, B i Enkel: Joachim 2026-12-05). Blocktypen bild: {fil: 'bilder/<fil>', bredd, hojd (ur filen), beskrivning, bildtext}; i Enkel också guide: punkterna under Titta efter, som motorn ritar överst i
 // bildblocket (Joachim 2026-12-05, beslut 1: guiden är en del av bildblocket, ingen egen ruta före).
 // Bildlistan har ingen beskrivning (alt-text): den står i bilder: i AVSNITT. bilder: kan också byta filnamnet.
 //
@@ -95,6 +96,24 @@ const AVSNITT = [
       { id: 'kommunens-pengar', fil: 'beslutsfattande-2-2-kommunens-pengar', nr: '2.2', standard: 'v2' },
       { id: 'sa-styrs-en-kommun', fil: 'beslutsfattande-2-3-sa-styrs-en-kommun', nr: '2.3', standard: 'v2' },
       { id: 'att-paverka-lokalt', fil: 'beslutsfattande-2-4-att-paverka-lokalt', nr: '2.4', standard: 'v2' }
+    ] },
+  { mapp: 'beslutsfattande/eu', kallor: 'kallor/beslutsfattande', del: 3, romersk: 'III',
+    delkapitelId: 'sam-beslutsfattande-eu', titel: 'EU', kapitel: 'Beslutsfattande',
+    elevbok: 'elevbok-beslutsfattande-v6.md', fragaPrefix: 'q_b3',
+    bildlista: 'bildlista-beslutsfattande-avsnitt3.md',
+    bilder: {
+      A: { beskrivning: 'Karta över Europa med rubriken "Så har EU vuxit". EU-länderna står i fyra toner efter när de gick med: 1957 Belgien, Frankrike, Italien, Luxemburg, Nederländerna och Tyskland; 1973–1986 Danmark, Irland, Grekland, Spanien och Portugal; 1995 Sverige, Finland och Österrike; 2004–2013 Estland, Lettland, Litauen, Polen, Tjeckien, Slovakien, Ungern, Slovenien, Cypern, Malta, Bulgarien, Rumänien och Kroatien. Sverige är markerat med texten "Sverige 1995". Storbritannien är streckat med texten "Lämnade 2020", och Ukraina är streckat med texten "Kandidatland". Övriga länder är grå.' },
+      // B i Enkel: efter stycket om kapital och personer (det tredje), före stycket om tullunionen (Joachim 2026-12-05)
+      B: { stycke: { enkel: 3 },
+        beskrivning: 'Realistisk illustration: en tonåring sitter vid fönstret i ett tåg som kör över Öresundsbron, med havet och kusten i bakgrunden. Ingen gränskontroll syns. Ovanför tonåringen en tankebubbla med fyra bilder: ett paket vid en dörr, "Varor"; en mekaniker som lagar en cykel, "Tjänster"; en mobil som visar en överföring mellan två banker, "Pengar"; och en ung person med ryggsäck framför en universitetsbyggnad, "Personer".' },
+      C: { beskrivning: 'Modell: Kommissionen, som arbetar för hela EU, föreslår lagar. Pilar går ned till Europaparlamentet, som väljs av medborgarna, och Ministerrådet, med ministrar från ländernas regeringar. En dubbelpil mellan dem: de förhandlar. Från båda går en pil ned till en ny EU-lag, som är antingen en förordning, som gäller direkt, eller ett direktiv, som varje land inför i sina lagar. Vid sidan: Europeiska rådet drar upp riktningen, och EU-domstolen dömer i tvister.' },
+      D: { beskrivning: 'Infografik med rubriken "Vad tycker man om EU?" i två halvor. Förespråkare menar: fred mellan gamla fiender (två unga skakar hand), lättare att handla (en lastbil vid en öppen gräns) och gemensamma problem löses tillsammans (unga planterar ett träd). Kritiker menar: besluten fattas långt bort (en ung person ser mot en stor byggnad långt borta), för många detaljerade regler (en företagare bland höga travar av pärmar) och länderna har lämnat över för mycket makt (en våg där ett hus väger lättare än en stor byggnad). Nederst: Kärnan: Hur mycket ska EU bestämma, och vad ska varje land bestämma själv?' }
+    },
+    texter: [
+      { id: 'eus-framvaxt', fil: 'beslutsfattande-3-1-eus-framvaxt', nr: '3.1', standard: 'v2' },
+      { id: 'overstatligt-och-inre-marknaden', fil: 'beslutsfattande-3-2-overstatligt-och-inre-marknaden', nr: '3.2', standard: 'v2' },
+      { id: 'eus-institutioner-och-lagar', fil: 'beslutsfattande-3-3-eus-institutioner-och-lagar', nr: '3.3', standard: 'v2' },
+      { id: 'att-paverka-eu', fil: 'beslutsfattande-3-4-att-paverka-eu', nr: '3.4', standard: 'v2' }
     ] }
 ];
 // Standard är <namn>-v3.md, om inte texten anger en annan version (standard: 'v2')
@@ -169,7 +188,7 @@ function lasBildlista(fil, a, titlar) {
       // en rubrik för båda nivåerna: "…" … (Standard och Enkel) (bildlistan avsnitt 2)
       if (citat.length === 1 && /\(Standard och Enkel\)/.test(m[1])) citat.push(citat[0]);
       if (citat.length !== 2) stopp(`${namn}: Placering i ${Object.keys(ut).pop()} har ${citat.length} rubriker inom citattecken, inte två (Standard, Enkel)`);
-      [akt.standard, akt.enkel] = citat; continue;
+      [akt.standard, akt.enkel] = citat; akt.forsta = /efter det första stycket/.test(m[1]); continue;
     }
     if ((m = t.match(/^\*\*Bildtext:\*\* (.+)$/))) { akt.bildtext = m[1].trim(); continue; }
     if (/^\*\*Titta efter \(Enkel\):\*\*$/.test(t)) { titta = true; continue; }
@@ -197,13 +216,18 @@ function bildMatt(fil) {
   stopp(`${path.relative(ROT, fil)}: bildens mått går inte att läsa`);
   return [0, 0];
 }
-// Bilden efter det sista stycket under rubriken
-function placeraBild(t, kalla, rubrik, nya) {
+// Bilden efter det sista stycket under rubriken, eller efter stycke nr (1 = det första) när bildlistan eller AVSNITT
+// säger det (avsnitt III: "efter det första stycket" i C; stycket om kapital och personer i B, Enkel)
+function placeraBild(t, kalla, rubrik, nya, nr) {
   const i = t.block.findIndex(b => b.typ === 'rubrik' && b.text === rubrik);
   if (i < 0) { stopp(`${kalla}: bildlistans rubrik "${rubrik}" finns inte i texten`); return; }
   let j = i + 1;
   while (j < t.block.length && t.block[j].typ === 'text') j++;
   if (j === i + 1) { stopp(`${kalla}: inget stycke under "${rubrik}"`); return; }
+  if (nr) {
+    if (nr > j - i - 1) { stopp(`${kalla}: bilden ska stå efter stycke ${nr} under "${rubrik}", som har ${j - i - 1}`); return; }
+    j = i + 1 + nr;
+  }
   t.block.splice(j, 0, ...nya);
 }
 const blockJs = x => x.typ === 'bild'
@@ -415,7 +439,7 @@ for (const a of AVSNITT) {
         const [bredd, hojd] = fs.existsSync(bildfil) ? bildMatt(bildfil) : [0, 0];
         const bild = { typ: 'bild', fil: 'bilder/' + filnamn, bredd, hojd, beskrivning: extra.beskrivning || '', bildtext: bl.bildtext };
         if (niva.id === 'enkel') bild.guide = bl.titta;
-        placeraBild(t, kalla, niva.id === 'enkel' ? bl.enkel : bl.standard, [bild]);
+        placeraBild(t, kalla, niva.id === 'enkel' ? bl.enkel : bl.standard, [bild], (extra.stycke || {})[niva.id] || (bl.forsta ? 1 : 0));
       }
       if (titel && t.titel !== titel) stopp(`${kalla}: titeln "${t.titel}", på andra nivåer "${titel}"`);
       titel = titel || t.titel;
