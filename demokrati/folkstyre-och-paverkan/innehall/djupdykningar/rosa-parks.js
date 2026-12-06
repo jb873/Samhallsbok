@@ -1,5 +1,5 @@
 /* Avsnitt II Folkstyre och påverkan – djupdykningen "Rosa Parks och bussbojkotten – så upphörde segregationen på Montgomerys bussar". Skriven av verktyg/md-till-delkapitel.js ur
- * kallor/djupdykningar/djupdykning-demokrati-2-rosa-parks-v2.md.
+ * kallor/djupdykningar/djupdykning-demokrati-2-rosa-parks-v3.md.
  * Ändra inte här: ändra källan och kör verktyget. Källan är Joachims text, ordagrant (CLAUDE.md, Djupdykningar):
  * Inledningen och sex numrerade avsnitt med påståenderubriker; ingen Sammanfattning och inget länkblock. */
 Bok.niva('djupdykning', {
@@ -35,12 +35,13 @@ Bok.niva('djupdykning', {
       ]
     },
     {
-      id: 'bojkotten', titel: 'Hela den svarta befolkningen slutade åka buss',
+      id: 'bojkotten', titel: 'Tusentals invånare höll bojkotten vid liv',
       block: [
         { typ: 'rubrik', text: 'Bojkotten organiserades på några dagar' },
-        { typ: 'text', text: 'Lokala aktivister hade arbetat med bussfrågan länge. Natten efter gripandet tryckte läraren Jo Ann Robinson och kvinnoorganisationen Women\'s Political Council tusentals flygblad, som spreds i Montgomerys svarta stadsdelar med en uppmaning att inte åka buss på måndagen, den dag Parks skulle stå inför rätta. Nästan alla följde uppmaningen. Samma kväll beslutade svarta ledare att fortsätta bojkotten tills kraven uppfylldes. De bildade en organisation och valde en ung pastor till ledare: den 26-årige Martin Luther King Jr. De första kraven var försiktiga. De gällde bland annat att svarta passagerare skulle bemötas med respekt och att reglerna för sittplatser skulle ändras, inte att segregationen skulle avskaffas helt.' },
+        { typ: 'text', text: 'Lokala aktivister hade arbetat med bussfrågan länge. Natten efter gripandet tryckte läraren Jo Ann Robinson och kvinnoorganisationen Women\'s Political Council tusentals flygblad, som spreds i Montgomerys svarta stadsdelar med en uppmaning att inte åka buss på måndagen, den dag Parks skulle stå inför rätta. Nästan alla följde uppmaningen.' },
+        { typ: 'text', text: 'Samma kväll beslutade svarta ledare att fortsätta bojkotten tills kraven uppfylldes. De bildade en organisation och valde en ung pastor till ledare: den 26-årige Martin Luther King Jr. De första kraven var försiktiga. De gällde bland annat att svarta passagerare skulle bemötas med respekt och att reglerna för sittplatser skulle ändras, inte att segregationen skulle avskaffas helt.' },
         { typ: 'text', text: 'En *bojkott* innebär att man vägrar köpa eller använda något för att sätta press på dem som säljer det. Svarta passagerare var en stor del av bussbolagets kunder, så bojkotten slog hårt mot bolagets ekonomi.' },
-        { typ: 'rubrik', text: 'Tusentals invånare höll bojkotten vid liv' },
+        { typ: 'rubrik', text: 'Människor gick i månader' },
         { typ: 'text', text: 'Bojkotten varade i 381 dagar. Under den tiden gick tusentals människor till och från arbetet, ibland flera kilometer om dagen. Svarta taxichaufförer körde människor för samma pris som en bussbiljett, och när det förbjöds organiserades ett system med samåkning där kyrkor och privatpersoner ställde upp med bilar.' },
         { typ: 'text', text: 'Motståndet var hårt. Ledarna greps, och flera av dem, bland andra King, åtalades för att ha organiserat en olaglig bojkott. Kings hem utsattes för ett bombattentat. Ändå höll bojkotten, och den väckte uppmärksamhet över hela USA och i andra länder.' }
       ]

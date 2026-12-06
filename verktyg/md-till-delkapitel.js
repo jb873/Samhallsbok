@@ -60,7 +60,7 @@ const AVSNITT = [
     delkapitelId: 'sam-demokrati-folkstyre-och-paverkan', titel: 'Folkstyre och påverkan', kapitel: 'Demokrati',
     elevbok: 'elevbok-demokrati-v4.md', fragaPrefix: 'q_d2',
     djupdykningar: [
-      { id: 'rosa-parks', avsnitt: ['segregationen', 'rosa-parks', 'bojkotten', 'domstolen', 'civil-olydnad', 'exemplet'] },
+      { id: 'rosa-parks', version: 'v3', avsnitt: ['segregationen', 'rosa-parks', 'bojkotten', 'domstolen', 'civil-olydnad', 'exemplet'] },   // v3 (Joachim 2026-12-06): rättade rubriker, stycket delat
       { id: 'schweiz', avsnitt: ['skillnader', 'tre-satt', 'ja-och-nej', 'kvinnornas-rostratt', 'for-och-nackdelar', 'sverige'] }
     ],
     texter: [
@@ -441,7 +441,8 @@ function provaOrdagrant(fil, kallord, innehall) {
   if (/Bildförslag|Bildtext/.test(innehall)) stopp(`${fil}: en bildrad står i boken`);
 }
 
-// En djupdykning (Joachim 2026-12-06): kallor/djupdykningar/djupdykning-<kapitel>-<del>-<id>-v2.md, ordagrant →
+// En djupdykning (Joachim 2026-12-06): kallor/djupdykningar/djupdykning-<kapitel>-<del>-<id>-v2.md (eller version: i
+// AVSNITT; Rosa Parks v3, v2 i kallor/original/), ordagrant →
 // <avsnitt>/innehall/djupdykningar/<id>.js, Bok.niva('djupdykning', …) som Fysiks djupdykningar.
 //   # Djupdykning: Titel           bokens titel (kortets titel i delkapitel.js, som prövas mot den)
 //   Kapitel: / Avsnitt: / Nivå:    metadata – står inte i boken (prövas mot avsnittet)
@@ -450,7 +451,7 @@ function provaOrdagrant(fil, kallord, innehall) {
 //   ### Påstående                  påståenderubriken (rubrik); ett stycke ett textblock; **ord** som i texterna
 // Allt annat stoppar verktyget. Avsnittens id står i djupdykningar: i AVSNITT – nycklar för läsplatsen, byt dem aldrig.
 function lasDjupdykning(a, D) {
-  const kalla = `kallor/djupdykningar/djupdykning-${path.basename(a.kallor)}-${a.del}-${D.id}-v2.md`, namn = path.basename(kalla);
+  const kalla = `kallor/djupdykningar/djupdykning-${path.basename(a.kallor)}-${a.del}-${D.id}-${D.version || 'v2'}.md`, namn = path.basename(kalla);
   if (!fs.existsSync(path.join(ROT, kalla))) { stopp(`${kalla} finns inte`); return null; }
   let titel = null, stycke = [];
   const meta = {}, avs = [], kallord = [];

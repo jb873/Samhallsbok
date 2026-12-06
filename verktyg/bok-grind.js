@@ -2347,7 +2347,9 @@ const SCENARIO = String.raw`async (helskarmLage, utanFonster) => {
     const valt = () => ({ text: ($('.underdel-knapp.aktiv') || { dataset: {} }).dataset.text, niva: ($('.niva-valjare .niva-knapp.aktiv') || { dataset: {} }).dataset.niva });
     const f0 = valt(), ddFel = [];
     for (let i = 0; i < ddKort().length; i++) {
-      const kort = ddKort()[i], titel = kort.querySelector('.fordj-kort-titel').textContent.trim(), t = kort.dataset.text;
+      // (Samhälle, Joachim 2026-12-06: kortet har ordskarvstecknet U+2060 efter tankstrecket mellan två tal, "2018–2019",
+      // förteckningen inte – det syns inte och jämförs inte)
+      const kort = ddKort()[i], titel = kort.querySelector('.fordj-kort-titel').textContent.trim().replace(/⁠/g, ''), t = kort.dataset.text;
       // en djupdykning utan innehåll står som "kommer": tonad, och den öppnar ingen bok (2026-11-07, kapitel I)
       if (!kort.dataset.oppna) { if (kort.getAttribute('aria-disabled') !== 'true') ddFel.push(titel + ': varken en bok eller tonad "kommer"'); continue; }
       await gest(kort, 900);
