@@ -29,6 +29,14 @@ Bok.delkapitel({
     { id: 'fordjupning', namn: 'Fördjupning', ikon: '📕' }
   ],
 
+  // Djupdykningarna (Joachim 2026-12-06): två per avsnitt, egna böcker längst ned i Läs ("Vill du veta mer?"), utan
+  // nivåväljare, som i Fysik. Innehållet skrivs av verktyg/md-till-delkapitel.js ur kallor/djupdykningar/; titlarna är
+  // källornas. id är nyckeln för det eleven sparat – byt det aldrig.
+  djupdykningar: [
+    { id: 'regeringsbildningen-2018', titel: '134 dagar utan ny regering – regeringsbildningen 2018–2019', fil: 'innehall/djupdykningar/regeringsbildningen-2018.js' },
+    { id: 'watergate', titel: 'Watergate – när maktdelningen stoppade en president', fil: 'innehall/djupdykningar/watergate.js' }
+  ],
+
   // Plattformens hjälpmedel – länkas, byggs aldrig här. Elevboken är plattformens (plattform/, Fysikbok 0c26430) med
   // frågorna i data/fragor.json och prefixet sam-elev-. De andra finns inte än: synliga, märkta "kommer".
   hjalpmedel: {

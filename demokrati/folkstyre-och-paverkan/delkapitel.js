@@ -28,6 +28,14 @@ Bok.delkapitel({
     { id: 'fordjupning', namn: 'Fördjupning', ikon: '📕' }
   ],
 
+  // Djupdykningarna (Joachim 2026-12-06): två per avsnitt, egna böcker längst ned i Läs ("Vill du veta mer?"), utan
+  // nivåväljare, som i Fysik. Innehållet skrivs av verktyg/md-till-delkapitel.js ur kallor/djupdykningar/; titlarna är
+  // källornas. id är nyckeln för det eleven sparat – byt det aldrig.
+  djupdykningar: [
+    { id: 'rosa-parks', titel: 'Rosa Parks och bussbojkotten – så upphörde segregationen på Montgomerys bussar', fil: 'innehall/djupdykningar/rosa-parks.js' },
+    { id: 'schweiz', titel: 'Schweiz – landet som folkomröstar om nästan allt', fil: 'innehall/djupdykningar/schweiz.js' }
+  ],
+
   // Plattformens hjälpmedel – länkas, byggs aldrig här. Elevboken är plattformens (plattform/, Fysikbok 0c26430) med
   // frågorna i data/fragor.json och prefixet sam-elev-. De andra finns inte än: synliga, märkta "kommer".
   hjalpmedel: {

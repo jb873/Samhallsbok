@@ -31,6 +31,9 @@
 // bildblocket (Joachim 2026-12-05, beslut 1: guiden är en del av bildblocket, ingen egen ruta före).
 // Bildlistan har ingen beskrivning (alt-text): den står i bilder: i AVSNITT. bilder: kan också byta filnamnet.
 //
+// Djupdykningarna (Joachim 2026-12-06): djupdykningar: i AVSNITT, två per avsnitt, ur kallor/djupdykningar/ – se
+// lasDjupdykning nedan. Listan i avsnittets delkapitel.js skrivs för hand och prövas mot AVSNITT.
+//
 // Verktyget prövar till sist att varje text står ordagrant i boken (orden i följd, utan markeringarna) och att inget
 // "Bildförslag"/"Bildtext" står där, och stoppar annars.
 'use strict';
@@ -41,6 +44,10 @@ const AVSNITT = [
   { mapp: 'demokrati/demokrati-och-diktatur', kallor: 'kallor/demokrati', del: 1, romersk: 'I',
     delkapitelId: 'sam-demokrati-demokrati-och-diktatur', titel: 'Demokrati och diktatur', kapitel: 'Demokrati',
     elevbok: 'elevbok-demokrati-v3.md', fragaPrefix: 'q_d1',
+    djupdykningar: [
+      { id: 'weimarrepubliken', avsnitt: ['nederlaget', 'kriserna', 'forfattningen', 'hitler', 'fullmaktslagen', 'forsvarsbar-demokrati'] },
+      { id: 'nordkorea', avsnitt: ['delningen', 'familjen', 'informationen', 'songbun', 'ekonomin', 'flykten'] }
+    ],
     texter: [
       { id: 'demokratins-kannetecken', fil: 'demokrati-1-1-demokratins-kannetecken', nr: '1.1' },
       { id: 'sa-skyddas-demokratin', fil: 'demokrati-1-2-sa-skyddas-demokratin', nr: '1.2' },
@@ -52,6 +59,10 @@ const AVSNITT = [
   { mapp: 'demokrati/folkstyre-och-paverkan', kallor: 'kallor/demokrati', del: 2, romersk: 'II',
     delkapitelId: 'sam-demokrati-folkstyre-och-paverkan', titel: 'Folkstyre och påverkan', kapitel: 'Demokrati',
     elevbok: 'elevbok-demokrati-v4.md', fragaPrefix: 'q_d2',
+    djupdykningar: [
+      { id: 'rosa-parks', avsnitt: ['segregationen', 'rosa-parks', 'bojkotten', 'domstolen', 'civil-olydnad', 'exemplet'] },
+      { id: 'schweiz', avsnitt: ['skillnader', 'tre-satt', 'ja-och-nej', 'kvinnornas-rostratt', 'for-och-nackdelar', 'sverige'] }
+    ],
     texter: [
       { id: 'demokratins-ideer-och-framvaxt', fil: 'demokrati-2-1-demokratins-ideer-och-framvaxt', nr: '2.1', standard: 'v2' },
       { id: 'direkt-och-representativ-demokrati', fil: 'demokrati-2-2-direkt-och-representativ-demokrati', nr: '2.2', standard: 'v2' },
@@ -63,6 +74,10 @@ const AVSNITT = [
   { mapp: 'beslutsfattande/sveriges-styrelseskick', kallor: 'kallor/beslutsfattande', del: 1, romersk: 'I',
     delkapitelId: 'sam-beslutsfattande-sveriges-styrelseskick', titel: 'Sveriges styrelseskick', kapitel: 'Beslutsfattande',
     elevbok: 'elevbok-beslutsfattande-v4.md', fragaPrefix: 'q_b1',
+    djupdykningar: [
+      { id: 'regeringsbildningen-2018', avsnitt: ['valresultatet', 'talmannen', 'tva-nej', 'budgeten', 'januariavtalet', 'vad-den-visade'] },
+      { id: 'watergate', avsnitt: ['inbrottet', 'journalisterna', 'senaten', 'banden', 'bevisen', 'maktdelningen'] }
+    ],
     // Bilderna (Joachim 2026-12-05): bildlistan ordagrant; C heter lagstiftningsprocessen.webp (Joachims beslut 3, som
     // i Hämtade filer, inte fran-forslag-till-lag.webp som i listan). Beskrivningarna (alt-texten) är Codes, preliminära:
     // bildlistan har ingen (CLAUDE.md, Obeslutat).
@@ -84,6 +99,10 @@ const AVSNITT = [
   { mapp: 'beslutsfattande/kommun-och-region', kallor: 'kallor/beslutsfattande', del: 2, romersk: 'II',
     delkapitelId: 'sam-beslutsfattande-kommun-och-region', titel: 'Kommun och region', kapitel: 'Beslutsfattande',
     elevbok: 'elevbok-beslutsfattande-v5.md', fragaPrefix: 'q_b2',
+    djupdykningar: [
+      { id: 'skolan-som-skulle-laggas-ned', avsnitt: ['ekonomin', 'protesterna', 'politikerna', 'folkomrostningen', 'beslutet', 'lokala-demokratin'] },
+      { id: 'gotland', avsnitt: ['historien', 'dubbla-uppdrag', 'samarbetet', 'utmaningar', 'staten', 'modellen'] }
+    ],
     bildlista: 'bildlista-beslutsfattande-avsnitt2-v2.md',
     bilder: {
       A: { beskrivning: 'Infografik med rubriken "Vem ansvarar för vad?" i tre kolumner. Kommunen: invånarna väljer politikerna; en skola, ett bibliotek och en brandbil; skola och förskola, äldreomsorg och socialtjänst, vatten, sopor och räddningstjänst. Regionen: invånarna väljer politikerna; en vårdcentral, en buss vid en hållplats och ett sjukhus; sjukvård, kollektivtrafik och regional utveckling. Länsstyrelsen: regeringen utser landshövdingen; en äldre stenbyggnad med en flagga; arbetar åt staten och ser till att statens beslut följs. Nederst: Kommunen och regionen styrs av invånarnas egna politiker, men inom ramar som riksdagen sätter.' },
@@ -100,6 +119,10 @@ const AVSNITT = [
   { mapp: 'beslutsfattande/eu', kallor: 'kallor/beslutsfattande', del: 3, romersk: 'III',
     delkapitelId: 'sam-beslutsfattande-eu', titel: 'EU', kapitel: 'Beslutsfattande',
     elevbok: 'elevbok-beslutsfattande-v6.md', fragaPrefix: 'q_b3',
+    djupdykningar: [
+      { id: 'brexit', avsnitt: ['tveksam-medlem', 'kampanjen', 'splittrat', 'uttradet', 'parlamentet', 'foljderna'] },
+      { id: 'greklandskrisen', avsnitt: ['billiga-lan', 'skulderna', 'nodlanen', 'euron', 'folkomrostningen', 'lardomar'] }
+    ],
     bildlista: 'bildlista-beslutsfattande-avsnitt3.md',
     bilder: {
       A: { beskrivning: 'Karta över Europa med rubriken "Så har EU vuxit". EU-länderna står i fyra toner efter när de gick med: 1957 Belgien, Frankrike, Italien, Luxemburg, Nederländerna och Tyskland; 1973–1986 Danmark, Irland, Grekland, Spanien och Portugal; 1995 Sverige, Finland och Österrike; 2004–2013 Estland, Lettland, Litauen, Polen, Tjeckien, Slovakien, Ungern, Slovenien, Cypern, Malta, Bulgarien, Rumänien och Kroatien. Sverige är markerat med texten "Sverige 1995". Storbritannien är streckat med texten "Lämnade 2020", och Ukraina är streckat med texten "Kandidatland". Övriga länder är grå.' },
@@ -418,6 +441,97 @@ function provaOrdagrant(fil, kallord, innehall) {
   if (/Bildförslag|Bildtext/.test(innehall)) stopp(`${fil}: en bildrad står i boken`);
 }
 
+// En djupdykning (Joachim 2026-12-06): kallor/djupdykningar/djupdykning-<kapitel>-<del>-<id>-v2.md, ordagrant →
+// <avsnitt>/innehall/djupdykningar/<id>.js, Bok.niva('djupdykning', …) som Fysiks djupdykningar.
+//   # Djupdykning: Titel           bokens titel (kortets titel i delkapitel.js, som prövas mot den)
+//   Kapitel: / Avsnitt: / Nivå:    metadata – står inte i boken (prövas mot avsnittet)
+//   ## Inledning                   avsnittet Inledning, onumrerat
+//   ## N. Titel                    ett avsnitt (motorn numrerar: siffran står inte i titeln), N = 1, 2 … i följd
+//   ### Påstående                  påståenderubriken (rubrik); ett stycke ett textblock; **ord** som i texterna
+// Allt annat stoppar verktyget. Avsnittens id står i djupdykningar: i AVSNITT – nycklar för läsplatsen, byt dem aldrig.
+function lasDjupdykning(a, D) {
+  const kalla = `kallor/djupdykningar/djupdykning-${path.basename(a.kallor)}-${a.del}-${D.id}-v2.md`, namn = path.basename(kalla);
+  if (!fs.existsSync(path.join(ROT, kalla))) { stopp(`${kalla} finns inte`); return null; }
+  let titel = null, stycke = [];
+  const meta = {}, avs = [], kallord = [];
+  const slutStycke = () => {
+    if (!stycke.length) return;
+    if (!avs.length) stopp(`${namn}: text före ## Inledning`);
+    else { const t = stycke.join(' '); avs[avs.length - 1].block.push({ typ: 'text', text: inline(t) }); kallord.push(...ord(t)); }
+    stycke = [];
+  };
+  for (const r of las(path.join(ROT, kalla)).split('\n')) {
+    const t = r.trim();
+    let m;
+    if (!t) { slutStycke(); continue; }
+    if ((m = t.match(/^# Djupdykning: (.+)$/))) { if (titel) stopp(`${namn}: två titlar`); titel = m[1].trim(); continue; }
+    if (!titel) { stopp(`${namn}: "${t.slice(0, 50)}" före titeln`); continue; }
+    if (!avs.length && (m = t.match(/^(Kapitel|Avsnitt|Nivå): (.+)$/))) { meta[m[1]] = m[2].trim(); continue; }
+    if (/^## Inledning$/.test(t)) {
+      slutStycke();
+      if (avs.length) stopp(`${namn}: ## Inledning är inte först`);
+      avs.push({ id: 'inledning', titel: 'Inledning', numrerad: false, block: [] }); kallord.push('Inledning'); continue;
+    }
+    if ((m = t.match(/^## (\d+)\. (.+)$/))) {
+      slutStycke();
+      if (+m[1] !== avs.length) stopp(`${namn}: ## ${m[1]}. efter ${avs.length - 1} numrerade avsnitt`);
+      avs.push({ id: D.avsnitt[avs.length - 1], titel: m[2].trim(), block: [] }); kallord.push(...ord(m[2])); continue;
+    }
+    if ((m = t.match(/^### (.+)$/))) {
+      slutStycke();
+      if (!avs.length) { stopp(`${namn}: ### före ## Inledning`); continue; }
+      avs[avs.length - 1].block.push({ typ: 'rubrik', text: inline(m[1].trim()) }); kallord.push(...ord(m[1])); continue;
+    }
+    if (/^(#|- |\d+\. |[>|])/.test(t)) { stopp(`${namn}: okänt format "${t.slice(0, 50)}"`); continue; }
+    stycke.push(t);
+  }
+  slutStycke();
+  if (meta.Kapitel !== a.kapitel || meta.Avsnitt !== `${a.romersk} ${a.titel}` || meta.Nivå !== 'Djupdykning')
+    stopp(`${namn}: metadata ${JSON.stringify(meta)} hör inte till avsnitt ${a.romersk} ${a.titel}`);
+  if (!avs.length || avs[0].id !== 'inledning') stopp(`${namn}: ingen inledning`);
+  if (avs.length - 1 !== D.avsnitt.length) stopp(`${namn}: ${avs.length - 1} numrerade avsnitt, ${D.avsnitt.length} id i AVSNITT`);
+  avs.forEach(x => { if (!x.block.some(b => b.typ === 'text')) stopp(`${namn}: avsnittet "${x.titel}" har ingen text`); });
+  return { kalla, titel, avs, kallord };
+}
+function skrivDjupdykning(a, D, d) {
+  return `/* Avsnitt ${a.romersk} ${a.titel} – djupdykningen "${d.titel}". Skriven av verktyg/md-till-delkapitel.js ur
+ * ${d.kalla}.
+ * Ändra inte här: ändra källan och kör verktyget. Källan är Joachims text, ordagrant (CLAUDE.md, Djupdykningar):
+ * Inledningen och sex numrerade avsnitt med påståenderubriker; ingen Sammanfattning och inget länkblock. */
+Bok.niva('djupdykning', {
+  avsnitt: [
+${d.avs.map(x => `    {
+      id: ${q(x.id)}, titel: ${q(x.titel)}${x.numrerad === false ? ', numrerad: false' : ''},
+      block: [
+${x.block.map(b => '        ' + blockJs(b)).join(',\n')}
+      ]
+    }`).join(',\n')}
+  ]
+});
+`;
+}
+// Ordagrant: avsnittens titlar, rubrikerna och styckena i boken, i samma följd som i källan
+function provaDjupdykning(d, innehall) {
+  let x;
+  global.Bok = { niva: (_, v) => { x = v; } };
+  new Function(innehall)();
+  const bok = x.avsnitt.flatMap(av => [av.titel, ...av.block.map(b => b.text)]).flatMap(ord);
+  if (bok.join(' ') !== d.kallord.join(' ')) {
+    const k = bok.findIndex((w, i) => w !== d.kallord[i]);
+    stopp(`${d.kalla}: står inte ordagrant – första skillnaden vid ord ${k + 1}: boken "${bok.slice(k, k + 5).join(' ')}", källan "${d.kallord.slice(k, k + 5).join(' ')}"`);
+  }
+}
+// Listan djupdykningar i avsnittets delkapitel.js (skriven för hand, som i Fysik) ska ha samma id, titlar och filer i
+// samma ordning som AVSNITT
+function provaDelkapitel(a, dd) {
+  let info;
+  global.Bok = { delkapitel: v => { info = v; } };
+  new Function(las(path.join(ROT, a.mapp, 'delkapitel.js')))();
+  const lista = (info.djupdykningar || []).map(x => `${x.id} | ${x.titel} | ${x.fil}`);
+  const vant = dd.map(d => `${d.id} | ${d.titel} | innehall/djupdykningar/${d.id}.js`);
+  if (lista.join('\n') !== vant.join('\n')) stopp(`${a.mapp}/delkapitel.js: djupdykningar är\n  ${lista.join('\n  ') || '(inga)'}\n  väntade\n  ${vant.join('\n  ')}`);
+}
+
 const prova = process.argv.includes('--prova');
 const skrivna = [];
 for (const a of AVSNITT) {
@@ -455,6 +569,19 @@ for (const a of AVSNITT) {
   console.log(`${a.mapp}: texterna ${a.texter.map((t, k) => String.fromCharCode(65 + k) + ' ' + titlar[k]).join(', ')}`);
   console.log(`  elevboken: ${eb.delar.map(d => (d.resonera ? 'Resonera' : d.bokstav) + ' ' + d.fragor.length).join(', ')} frågor`);
   bilder.forEach(b => console.log(`  ${b.slag} (${b.text}, efter "${b.rubrik}"): ${b.rad}`));
+  const dd = [];
+  for (const D of a.djupdykningar || []) {
+    const d = lasDjupdykning(a, D);
+    if (!d) continue;
+    const innehall = skrivDjupdykning(a, D, d);
+    provaDjupdykning(d, innehall);
+    skrivna.push([path.join(ut, 'innehall', 'djupdykningar', D.id + '.js'), innehall]);
+    dd.push({ id: D.id, titel: d.titel });
+    const n = d.avs.flatMap(x => x.block.filter(b => b.typ === 'text')).flatMap(b => ord(b.text)).length;
+    console.log(`  djupdykning ${D.id}: "${d.titel}", Inledningen + ${d.avs.length - 1} avsnitt, ` +
+      `${d.avs.reduce((s, x) => s + x.block.filter(b => b.typ === 'rubrik').length, 0)} rubriker, ${n} ord i styckena`);
+  }
+  provaDelkapitel(a, dd);
 }
 if (fel.length) { fel.forEach(f => console.error('STOPP: ' + f)); process.exit(1); }
 for (const [fil, innehall] of skrivna) {
