@@ -1,11 +1,11 @@
 # Temasidornas inledning – Inför slutprovet
 
-Den här texten ligger överst på varje temasida i Inför slutprovet, före korten. Ordningen på sidan är:
+Den här texten (Beskrivning, Centralt innehåll, Kärnbegrepp) ligger på varje temasida i Inför slutprovet, under korten. Ordningen på sidan är:
 
-1. Beskrivning;
-2. Centralt innehåll;
-3. Kärnbegrepp;
-4. korten **Läsa**, **Poddar**, **Uppgifter** och **NP-uppgifter**.
+1. korten **Läsa**, **Poddar**, **Uppgifter** och **NP-uppgifter**;
+2. Beskrivning;
+3. Centralt innehåll;
+4. Kärnbegrepp.
 
 Det centrala innehållet bygger på det som oftast prövas på de frisläppta nationella proven (vt 2016–2018). Kärnbegreppen är de ord som förekommer i NP:s ordbanker och flervalsfrågor.
 
