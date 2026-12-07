@@ -2,17 +2,12 @@
 
 Den här texten ligger överst på varje temasida i Inför slutprovet, före korten. Ordningen på sidan är:
 
-1. inledningsmeningen;
-2. Beskrivning;
-3. Centralt innehåll;
-4. Kärnbegrepp;
-5. korten **Läsa**, **Poddar**, **Uppgifter** och **NP-uppgifter**.
+1. Beskrivning;
+2. Centralt innehåll;
+3. Kärnbegrepp;
+4. korten **Läsa**, **Poddar**, **Uppgifter** och **NP-uppgifter**.
 
 Det centrala innehållet bygger på det som oftast prövas på de frisläppta nationella proven (vt 2016–2018). Kärnbegreppen är de ord som förekommer i NP:s ordbanker och flervalsfrågor.
-
-Inledningsmeningen är densamma på alla sidor:
-
-> Här ser du det viktigaste i området inför slutprovet. Läs först igenom det centrala innehållet och kärnbegreppen. Läs sedan texten eller lyssna på poddarna, och träna till sist på uppgifterna och NP-uppgifterna.
 
 ---
 

@@ -6,11 +6,12 @@
 //   node verktyg/md-till-temasidor.js --prova    skriver inget, visar vad som skulle skrivas
 //
 // Källans form:
-//   > mening            inledningsmeningen – står inte på sidan (Joachim 2026-12-07: den kursiva texten under korten tas bort)
 //   ## <romersk> Titel  ett tema: numret är temasidans nummer, och titeln ska vara temasidans titel
 //   **N. Rubrik**       en del, med rubriken ordagrant; raderna efter den är ett stycke, "- punkt" en punktlista
 // Rubriker som inte är ett tema (texten före det första temat, "## Att stämma av …") står inte i boken. Allt annat i
 // ett tema stoppar verktyget: det finns ingen regel för det.
+// Temasidorna har ingen inledningsmening (Joachim 2026-12-07, doc/KOMPONENTER-INNEHALL.md): inledning är bara delarna.
+// Motorn kan rita inledning.mening, men verktyget skriver den aldrig.
 // Blocket i delkapitel.js står mellan raderna "// INLEDNING …" och "// /INLEDNING" och läggs annars in före
 // repetitionsbocker.
 'use strict';
