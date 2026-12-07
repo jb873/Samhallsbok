@@ -18,7 +18,6 @@ Bok.delkapitel({
   // INLEDNING – skriven av verktyg/md-till-temasidor.js ur kallor/temasidor-inledning.md (Joachim 2026-12-07). Ändra inte här: ändra källan
   // och kör verktyget. Motorn ritar den i Läs, direkt efter korten.
   inledning: {
-    mening: 'Här ser du det viktigaste i området inför slutprovet. Läs först igenom det centrala innehållet och kärnbegreppen. Läs sedan texten eller lyssna på poddarna, och träna till sist på uppgifterna och NP-uppgifterna.',
     delar: [
       { rubrik: '1. Beskrivning', block: [
         { typ: 'text', text: 'Området handlar om mediernas uppgifter i samhället, om hur nyheter blir till och om hur vi kan avgöra vad som är sant. Det handlar också om varför fria medier är viktiga för demokratin och om riskerna med sociala medier.' }

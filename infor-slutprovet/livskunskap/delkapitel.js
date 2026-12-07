@@ -19,7 +19,6 @@ Bok.delkapitel({
   // INLEDNING – skriven av verktyg/md-till-temasidor.js ur kallor/temasidor-inledning.md (Joachim 2026-12-07). Ändra inte här: ändra källan
   // och kör verktyget. Motorn ritar den i Läs, direkt efter korten.
   inledning: {
-    mening: 'Här ser du det viktigaste i området inför slutprovet. Läs först igenom det centrala innehållet och kärnbegreppen. Läs sedan texten eller lyssna på poddarna, och träna till sist på uppgifterna och NP-uppgifterna.',
     delar: [
       { rubrik: '1. Beskrivning', block: [
         { typ: 'text', text: 'Området handlar om arbete, privatekonomi och välfärd. Det handlar om hur skatterna betalar skola, vård och omsorg, och om vilket stöd som finns när man blir sjuk eller arbetslös. Det handlar också om vad arbetslöshet och ekonomiska klyftor betyder för individen och samhället.' }

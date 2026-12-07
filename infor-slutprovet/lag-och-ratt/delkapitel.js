@@ -18,7 +18,6 @@ Bok.delkapitel({
   // INLEDNING – skriven av verktyg/md-till-temasidor.js ur kallor/temasidor-inledning.md (Joachim 2026-12-07). Ändra inte här: ändra källan
   // och kör verktyget. Motorn ritar den i Läs, direkt efter korten.
   inledning: {
-    mening: 'Här ser du det viktigaste i området inför slutprovet. Läs först igenom det centrala innehållet och kärnbegreppen. Läs sedan texten eller lyssna på poddarna, och träna till sist på uppgifterna och NP-uppgifterna.',
     delar: [
       { rubrik: '1. Beskrivning', block: [
         { typ: 'text', text: 'Området handlar om varför vi har lagar och vad som händer från att ett brott begås till att någon döms. Det handlar också om rättssäkerhet, alltså att alla ska behandlas rättvist av rättsväsendet.' }

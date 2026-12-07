@@ -6,7 +6,7 @@
 //   node verktyg/md-till-temasidor.js --prova    skriver inget, visar vad som skulle skrivas
 //
 // Källans form:
-//   > mening            inledningsmeningen, densamma på alla sidor (den första raden som börjar med "> ")
+//   > mening            inledningsmeningen – står inte på sidan (Joachim 2026-12-07: den kursiva texten under korten tas bort)
 //   ## <romersk> Titel  ett tema: numret är temasidans nummer, och titeln ska vara temasidans titel
 //   **N. Rubrik**       en del, med rubriken ordagrant; raderna efter den är ett stycke, "- punkt" en punktlista
 // Rubriker som inte är ett tema (texten före det första temat, "## Att stämma av …") står inte i boken. Allt annat i
@@ -21,9 +21,6 @@ const stopp = m => { console.error('STOPP: ' + m); process.exit(1); };
 
 const kalla = fs.readFileSync(path.join(ROT, KALLA), 'utf8').replace(/\r\n/g, '\n');
 const rader = kalla.split('\n');
-const meningRad = rader.find(r => r.startsWith('> '));
-if (!meningRad) stopp('ingen inledningsmening ("> …")');
-const mening = meningRad.slice(2).trim();
 
 // temana
 const teman = [];
@@ -56,7 +53,6 @@ const ord = s => s.replace(/\s+/g, ' ');
 const kallText = ord(kalla);
 const strangar = t => [t.titel, ...t.delar.flatMap(d => [d.rubrik, ...d.block.flatMap(b => b.typ === 'lista' ? b.punkter : [b.text])])];
 for (const t of teman) for (const s of strangar(t)) if (!kallText.includes(ord(s))) stopp(`${t.romersk}: står inte ordagrant i källan: "${s}"`);
-if (!kallText.includes(mening)) stopp('meningen står inte ordagrant i källan');
 
 const js = s => "'" + s.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
 const blockJs = b => b.typ === 'lista'
@@ -76,7 +72,6 @@ for (const t of teman) {
   const nytt = `  // INLEDNING – skriven av verktyg/md-till-temasidor.js ur ${KALLA} (Joachim 2026-12-07). Ändra inte här: ändra källan
   // och kör verktyget. Motorn ritar den i Läs, direkt efter korten.
   inledning: {
-    mening: ${js(mening)},
     delar: [
 ${delar}
     ]

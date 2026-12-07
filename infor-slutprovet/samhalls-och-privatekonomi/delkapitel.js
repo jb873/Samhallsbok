@@ -22,7 +22,6 @@ Bok.delkapitel({
   // INLEDNING – skriven av verktyg/md-till-temasidor.js ur kallor/temasidor-inledning.md (Joachim 2026-12-07). Ändra inte här: ändra källan
   // och kör verktyget. Motorn ritar den i Läs, direkt efter korten.
   inledning: {
-    mening: 'Här ser du det viktigaste i området inför slutprovet. Läs först igenom det centrala innehållet och kärnbegreppen. Läs sedan texten eller lyssna på poddarna, och träna till sist på uppgifterna och NP-uppgifterna.',
     delar: [
       { rubrik: '1. Beskrivning', block: [
         { typ: 'text', text: 'Området handlar om hur pengarna rör sig i samhället, varför ekonomin går upp och ned och hur länder handlar med varandra. Det handlar också om globaliseringens följder och om hur man mäter hur rikt ett land är.' }

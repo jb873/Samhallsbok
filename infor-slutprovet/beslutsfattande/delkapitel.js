@@ -19,7 +19,6 @@ Bok.delkapitel({
   // INLEDNING – skriven av verktyg/md-till-temasidor.js ur kallor/temasidor-inledning.md (Joachim 2026-12-07). Ändra inte här: ändra källan
   // och kör verktyget. Motorn ritar den i Läs, direkt efter korten.
   inledning: {
-    mening: 'Här ser du det viktigaste i området inför slutprovet. Läs först igenom det centrala innehållet och kärnbegreppen. Läs sedan texten eller lyssna på poddarna, och träna till sist på uppgifterna och NP-uppgifterna.',
     delar: [
       { rubrik: '1. Beskrivning', block: [
         { typ: 'text', text: 'Området handlar om hur Sverige styrs på tre nivåer, stat, region och kommun, och om hur EU påverkar Sverige. Det handlar om vem som beslutar om vad och hur ett förslag blir ett beslut.' }
