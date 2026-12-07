@@ -156,7 +156,7 @@
   //   ovningsbocker   i fliken Öva
   //   stodbocker      en stödbok (Matematiken i fysiken): ingen plats på avsnittssidan, bara länkmål – utan omslag
   //   repetitionsbocker  en repetitionsbok utan nivåer (Samhällskunskap, Inför slutprovet): kortet först i Läs, utan rubrik
-  // Varje post: {id, titel, fil, kort?}. kort: false = inget kort (boken finns bara som mål för länkar från en annan bok,
+  // Varje post: {id, titel, fil, kort?, boktitel?} (boktitel, Samhälle 2026-12-07: titeln i boken när kortets är en annan). kort: false = inget kort (boken finns bara som mål för länkar från en annan bok,
   // se bokref). Stödböckerna har inget kort om inte kort: true.
   const SLAG = [
     { lista: 'djupdykningar', prefix: 'djupdykning-', niva: { id: 'djupdykning', namn: 'Djupdykning' }, overrad: 'Djupdykning', omslag: true, kort: true },
@@ -177,7 +177,8 @@
   // Alla böcker: varje text på varje nivå, och varje fristående bok
   const allaBocker = () => (info.nivaer.length ? texter() : []).flatMap(t => info.nivaer.map(n => ({ t: t.id, n, titel: t.titel })))
     .concat(fristaende().map(d => ({ t: d.t, n: d.slag.niva, titel: d.titel, fil: d.fil })));
-  const textInfo = t => ddFor(t) ? { id: t, titel: ddFor(t).titel }
+  // (Samhälle, Joachim 2026-12-07) boktitel: titeln i boken, när kortets titel är en annan (kortet "Läsa", boken temats namn)
+  const textInfo = t => ddFor(t) ? { id: t, titel: ddFor(t).boktitel || ddFor(t).titel }
     : (t && info.texter && info.texter.find(x => x.id === t)) || { id: '', titel: info.titel, undertitel: info.undertitel };
   const bokNyckel = (t, n) => t ? `${t}/${n}` : n;
   // Läsplatsen per bok: ett block (post-id), så att den stämmer på alla sidmått. (Före 2026-11-02: ':sida', ett
@@ -945,7 +946,7 @@
   function omslagsdata(t = textId) {
     const mall = (info.omslag && info.omslag.undertitel) || '{text}', dd = ddFor(t);
     return { overrad: dd ? dd.slag.overrad : kapitel.overrad, titel: kapitel.titel,
-      undertitel: dd ? dd.titel : mall.replace('{text}', textInfo(t).titel),
+      undertitel: dd ? (dd.boktitel || dd.titel) : mall.replace('{text}', textInfo(t).titel),
       illustration: kapitel.illustration, upphov: kapitel.upphov || info.upphov };
   }
   // Textens bredd i omslagets enheter, med filmens spärrning (tracking: lika mycket efter varje tecken utom det sista)
@@ -1858,9 +1859,20 @@
     ui.stodbocker = kortSektion('stodbocker', 'stodbocker', null);
     ui.ovningsbocker = kortSektion('ovningsbocker', 'ovningsbocker', null);
     ui.repetitionsbocker = kortSektion('repetitionsbocker', 'repetitionsbocker', null);
+    // Inledningen (Samhälle, Joachim 2026-12-07; inte i Fysiks motor än): överst i Läs, före korten, ur inledning i
+    // delkapitel.js – {mening, delar: [{rubrik, block: [{typ: 'text', text} | {typ: 'lista', punkter: [...]}]}]}.
+    // Bara befintliga klasser: meningen som .intro, delarna i ett .vill-veta-mer-block med rubrikerna som dess h2.
+    const inl = info.inledning;
+    ui.inledning = inl && [
+      inl.mening && h('p', { class: 'intro', html: inline(inl.mening, false) }),
+      h('section', { class: 'vill-veta-mer' }, (inl.delar || []).map(d => [
+        h('h2', null, d.rubrik),
+        d.block.map(b => b.typ === 'lista'
+          ? h('ul', null, b.punkter.map(p => h('li', { html: inline(p, false) })))
+          : h('p', { html: inline(b.text, false) }))]))];
     ui.flikInnehall = FLIKAR.map(([id, namn]) => h('section', { class: 'flik-innehall' + (id === 'laes' ? '' : ' dold'),
       'data-flik': id, role: 'tabpanel', 'aria-label': namn },
-      id === 'laes' && [ui.repetitionsbocker, ui.texter, ui.nivaval, ui.lasLage, ui.stodbocker, ui.djupdykningar, ui.nastaSteg],
+      id === 'laes' && [ui.inledning, ui.repetitionsbocker, ui.texter, ui.nivaval, ui.lasLage, ui.stodbocker, ui.djupdykningar, ui.nastaSteg],
       id === 'ova' && ui.ovningsbocker));
     const hero = h('header', { class: 'hero-banner' },
       h('div', { class: 'hero-inner' },
@@ -1977,7 +1989,7 @@
     const kort = d => {
       const t = d.t, n = d.slag.niva.id, har = harInnehall(n, t);
       return h('button', { type: 'button', class: 'fordj-kort', 'data-text': t, 'data-oppna': har ? sparadPlats(t) : null,
-        'data-fokus': d.slag.lista === 'djupdykningar' ? 'dd-' + d.id : t,
+        'data-fokus': d.slag.lista === 'djupdykningar' ? 'dd-' + d.id : t, 'data-boktitel': d.boktitel || null,
         'aria-disabled': har ? null : 'true', title: har ? null : `${d.titel} – kommer` },
         h('span', { class: 'fordj-kort-text' }, h('span', { class: 'fordj-kort-titel', html: inline(d.titel, false) }),
           // en ingress (arbetsorder 19): en mening under titeln, om kortet har en

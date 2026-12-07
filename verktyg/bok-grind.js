@@ -1838,7 +1838,8 @@ const FRISTAENDE = String.raw`
   for (const [sel, flik, overrad] of [['.nasta-steg', 'laes', 'NÄSTA STEG'], ['.ovningsbocker', 'ova', 'NÄSTA STEG'], ['.stodbocker', 'laes', null], ['.repetitionsbocker', 'laes', 'REPETITION']]) {
     for (let i = 0; i < fsKort(sel).length; i++) {
       const fl = $('.flik[data-flik="' + flik + '"]'); if (fl && !fl.classList.contains('aktiv')) await klicka(fl, 150);
-      const kort = fsKort(sel)[i], titel = kort.querySelector('.fordj-kort-titel').textContent.trim(), t = kort.dataset.text;
+      // (Samhälle, Joachim 2026-12-07) en bok med boktitel har den i förteckningen, inte kortets titel ("Läsa")
+      const kort = fsKort(sel)[i], titel = kort.dataset.boktitel || kort.querySelector('.fordj-kort-titel').textContent.trim(), t = kort.dataset.text;
       await gest(kort, 900);
       const hash = location.hash, utanNiva = getComputedStyle($('.bokapp .niva')).display === 'none';
       const stod = sel === '.stodbocker';
