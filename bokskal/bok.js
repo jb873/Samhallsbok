@@ -1859,7 +1859,7 @@
     ui.stodbocker = kortSektion('stodbocker', 'stodbocker', null);
     ui.ovningsbocker = kortSektion('ovningsbocker', 'ovningsbocker', null);
     ui.repetitionsbocker = kortSektion('repetitionsbocker', 'repetitionsbocker', null);
-    // Inledningen (Samhälle, Joachim 2026-12-07; inte i Fysiks motor än): överst i Läs, före korten, ur inledning i
+    // Inledningen (Samhälle, Joachim 2026-12-07; inte i Fysiks motor än): i Läs direkt efter korten (korten överst), ur inledning i
     // delkapitel.js – {mening, delar: [{rubrik, block: [{typ: 'text', text} | {typ: 'lista', punkter: [...]}]}]}.
     // Bara befintliga klasser: meningen som .intro, delarna i ett .vill-veta-mer-block med rubrikerna som dess h2.
     const inl = info.inledning;
@@ -1872,7 +1872,7 @@
           : h('p', { html: inline(b.text, false) }))]))];
     ui.flikInnehall = FLIKAR.map(([id, namn]) => h('section', { class: 'flik-innehall' + (id === 'laes' ? '' : ' dold'),
       'data-flik': id, role: 'tabpanel', 'aria-label': namn },
-      id === 'laes' && [ui.inledning, ui.repetitionsbocker, ui.texter, ui.nivaval, ui.lasLage, ui.stodbocker, ui.djupdykningar, ui.nastaSteg],
+      id === 'laes' && [ui.repetitionsbocker, ui.inledning, ui.texter, ui.nivaval, ui.lasLage, ui.stodbocker, ui.djupdykningar, ui.nastaSteg],
       id === 'ova' && ui.ovningsbocker));
     const hero = h('header', { class: 'hero-banner' },
       h('div', { class: 'hero-inner' },

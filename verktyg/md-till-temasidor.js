@@ -1,5 +1,5 @@
 // md-till-temasidor.js – för in temasidornas inledning (Joachim 2026-12-07) ur kallor/temasidor-inledning.md i varje
-// temasidas delkapitel.js i Inför slutprovet, som fältet inledning (bokskal/bok.js ritar det överst i Läs, före korten).
+// temasidas delkapitel.js i Inför slutprovet, som fältet inledning (bokskal/bok.js ritar det i Läs, direkt efter korten).
 // Källan är Joachims text, ordagrant; ändra källan och kör verktyget igen – skriv inte i blocket för hand.
 //
 //   node verktyg/md-till-temasidor.js            skriver alla sju
@@ -74,7 +74,7 @@ for (const t of teman) {
   if (!titel || titel[1] !== t.titel) stopp(`${t.romersk}: temasidans titel "${titel && titel[1]}" är inte källans "${t.titel}"`);
   const delar = t.delar.map(d => `      { rubrik: ${js(d.rubrik)}, block: [\n        ${d.block.map(blockJs).join(',\n        ')}\n      ] }`).join(',\n');
   const nytt = `  // INLEDNING – skriven av verktyg/md-till-temasidor.js ur ${KALLA} (Joachim 2026-12-07). Ändra inte här: ändra källan
-  // och kör verktyget. Motorn ritar den överst i Läs, före korten.
+  // och kör verktyget. Motorn ritar den i Läs, direkt efter korten.
   inledning: {
     mening: ${js(mening)},
     delar: [
