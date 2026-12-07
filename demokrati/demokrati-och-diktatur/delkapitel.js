@@ -6,11 +6,11 @@ Bok.delkapitel({
   id: 'sam-demokrati-demokrati-och-diktatur',    // nyckeln för det eleven sparat (sida, nivå) – byt det aldrig
   amne: 'Samhällskunskap',
   smulor: [{ text: 'Samhällskunskap', href: '../../index.html' },   // brödsmulorna länkar till startsidan
-           { text: 'Demokrati', href: '../index.html' }],           // och till kapitelindexet
+           { text: 'Styrelseskick: demokrati och diktatur', href: '../index.html' }],           // och till kapitelindexet
   nummer: 1,                                     // brödsmulan "1. Demokrati och diktatur" och etiketten "Avsnitt I"
   titel: 'Demokrati och diktatur',
   undertitel: 'demokratins kännetecken, skyddet för demokratin, diktatur och livet utan fri- och rättigheter',   // Joachim 2026-12-02
-  overrad: 'Samhällskunskap · Demokrati',        // över titeln på bokens första sida
+  overrad: 'Samhällskunskap · Styrelseskick: demokrati och diktatur',        // över titeln på bokens första sida
   upphov: { namn: 'Joachim Björkman', ar: 2026 },
 
   // Texterna A–D (Joachim 2026-12-02: motorns bokstäver; källornas 1.1–1.4), var och en en egen bok per nivå, i

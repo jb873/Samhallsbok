@@ -7,11 +7,11 @@ Bok.delkapitel({
   id: 'sam-beslutsfattande-eu',               // nyckeln för det eleven sparat (sida, nivå) – byt det aldrig
   amne: 'Samhällskunskap',
   smulor: [{ text: 'Samhällskunskap', href: '../../index.html' },   // brödsmulorna länkar till startsidan
-           { text: 'Beslutsfattande', href: '../index.html' }],     // och till kapitelindexet
+           { text: 'Stat, region, kommun och EU', href: '../index.html' }],     // och till kapitelindexet
   nummer: 3,                                     // brödsmulan "3. EU" och etiketten "Avsnitt III"
   titel: 'EU',
   undertitel: 'EU:s framväxt, den inre marknaden, institutionerna och olika syn på EU',   // Joachim 2026-12-05
-  overrad: 'Samhällskunskap · Beslutsfattande',  // över titeln på bokens första sida
+  overrad: 'Samhällskunskap · Stat, region, kommun och EU',  // över titeln på bokens första sida
   upphov: { namn: 'Joachim Björkman', ar: 2026 },
 
   // Texterna A–D (arbetsordern 2026-12-05: motorns bokstäver; källornas 3.1–3.4), var och en en egen bok per nivå, i

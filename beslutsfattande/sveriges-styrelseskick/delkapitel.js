@@ -7,11 +7,11 @@ Bok.delkapitel({
   id: 'sam-beslutsfattande-sveriges-styrelseskick',   // nyckeln för det eleven sparat (sida, nivå) – byt det aldrig
   amne: 'Samhällskunskap',
   smulor: [{ text: 'Samhällskunskap', href: '../../index.html' },   // brödsmulorna länkar till startsidan
-           { text: 'Beslutsfattande', href: '../index.html' }],     // och till kapitelindexet
+           { text: 'Stat, region, kommun och EU', href: '../index.html' }],     // och till kapitelindexet
   nummer: 1,                                     // brödsmulan "1. Sveriges styrelseskick" och etiketten "Avsnitt I"
   titel: 'Sveriges styrelseskick',
   undertitel: 'styrelseformer och maktdelning, riksdagen och valen, lagstiftning och budget, regeringen och myndigheterna',   // Joachim 2026-12-03
-  overrad: 'Samhällskunskap · Beslutsfattande',  // över titeln på bokens första sida
+  overrad: 'Samhällskunskap · Stat, region, kommun och EU',  // över titeln på bokens första sida
   upphov: { namn: 'Joachim Björkman', ar: 2026 },
 
   // Texterna A–D (arbetsordern 2026-12-03: motorns bokstäver; källornas 1.1–1.4), var och en en egen bok per nivå, i

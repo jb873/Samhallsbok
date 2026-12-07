@@ -34,6 +34,10 @@
 // Djupdykningarna (Joachim 2026-12-06): djupdykningar: i AVSNITT, två per avsnitt, ur kallor/djupdykningar/ – se
 // lasDjupdykning nedan. Listan i avsnittets delkapitel.js skrivs för hand och prövas mot AVSNITT.
 //
+// kapitel: är källornas namn på kapitlet (metadataraden "Kapitel: …", prövas mot källan); kapitelnamn: är namnet som
+// eleven ser, i elevbokens brödsmula (Joachim 2026-12-06: II Styrelseskick: demokrati och diktatur, IV Stat, region,
+// kommun och EU).
+//
 // Verktyget prövar till sist att varje text står ordagrant i boken (orden i följd, utan markeringarna) och att inget
 // "Bildförslag"/"Bildtext" står där, och stoppar annars.
 'use strict';
@@ -42,7 +46,7 @@ const ROT = path.resolve(__dirname, '..');
 
 const AVSNITT = [
   { mapp: 'demokrati/demokrati-och-diktatur', kallor: 'kallor/demokrati', del: 1, romersk: 'I',
-    delkapitelId: 'sam-demokrati-demokrati-och-diktatur', titel: 'Demokrati och diktatur', kapitel: 'Demokrati',
+    delkapitelId: 'sam-demokrati-demokrati-och-diktatur', titel: 'Demokrati och diktatur', kapitel: 'Demokrati', kapitelnamn: 'Styrelseskick: demokrati och diktatur',
     elevbok: 'elevbok-demokrati-v3.md', fragaPrefix: 'q_d1',
     djupdykningar: [
       { id: 'weimarrepubliken', avsnitt: ['nederlaget', 'kriserna', 'forfattningen', 'hitler', 'fullmaktslagen', 'forsvarsbar-demokrati'] },
@@ -57,7 +61,7 @@ const AVSNITT = [
   // Avsnitt II (Joachim 2026-12-02): Standard är v2 i 2.1 och 2.2 och v3 i 2.3 och 2.4 ("inga andra"); elevboken v4,
   // vars delkapitel 1 är detsamma som v3:s (avsnitt I byggs fortfarande ur v3).
   { mapp: 'demokrati/folkstyre-och-paverkan', kallor: 'kallor/demokrati', del: 2, romersk: 'II',
-    delkapitelId: 'sam-demokrati-folkstyre-och-paverkan', titel: 'Folkstyre och påverkan', kapitel: 'Demokrati',
+    delkapitelId: 'sam-demokrati-folkstyre-och-paverkan', titel: 'Folkstyre och påverkan', kapitel: 'Demokrati', kapitelnamn: 'Styrelseskick: demokrati och diktatur',
     elevbok: 'elevbok-demokrati-v4.md', fragaPrefix: 'q_d2',
     djupdykningar: [
       { id: 'rosa-parks', version: 'v3', avsnitt: ['segregationen', 'rosa-parks', 'bojkotten', 'domstolen', 'civil-olydnad', 'exemplet'] },   // v3 (Joachim 2026-12-06): rättade rubriker, stycket delat
@@ -72,7 +76,7 @@ const AVSNITT = [
   // Kapitlet Beslutsfattande, avsnitt I (arbetsorder 2026-12-03), byggt som Demokrati: Standard är v2 i alla fyra
   // texterna; elevboken v4, delkapitel 1. Text-id är källfilens namn, som i Demokrati.
   { mapp: 'beslutsfattande/sveriges-styrelseskick', kallor: 'kallor/beslutsfattande', del: 1, romersk: 'I',
-    delkapitelId: 'sam-beslutsfattande-sveriges-styrelseskick', titel: 'Sveriges styrelseskick', kapitel: 'Beslutsfattande',
+    delkapitelId: 'sam-beslutsfattande-sveriges-styrelseskick', titel: 'Sveriges styrelseskick', kapitel: 'Beslutsfattande', kapitelnamn: 'Stat, region, kommun och EU',
     elevbok: 'elevbok-beslutsfattande-v4.md', fragaPrefix: 'q_b1',
     djupdykningar: [
       { id: 'regeringsbildningen-2018', avsnitt: ['valresultatet', 'talmannen', 'tva-nej', 'budgeten', 'januariavtalet', 'vad-den-visade'] },
@@ -97,7 +101,7 @@ const AVSNITT = [
   // Avsnitt II (arbetsorder 2026-12-05), byggt som avsnitt I: Standard är v2 i alla fyra texterna; elevboken v5,
   // delkapitel 2 (avsnitt I byggs fortfarande ur v4). Bildlistan v2 ordagrant; filnamnen som i listan.
   { mapp: 'beslutsfattande/kommun-och-region', kallor: 'kallor/beslutsfattande', del: 2, romersk: 'II',
-    delkapitelId: 'sam-beslutsfattande-kommun-och-region', titel: 'Kommun och region', kapitel: 'Beslutsfattande',
+    delkapitelId: 'sam-beslutsfattande-kommun-och-region', titel: 'Kommun och region', kapitel: 'Beslutsfattande', kapitelnamn: 'Stat, region, kommun och EU',
     elevbok: 'elevbok-beslutsfattande-v5.md', fragaPrefix: 'q_b2',
     djupdykningar: [
       { id: 'skolan-som-skulle-laggas-ned', avsnitt: ['ekonomin', 'protesterna', 'politikerna', 'folkomrostningen', 'beslutet', 'lokala-demokratin'] },
@@ -117,7 +121,7 @@ const AVSNITT = [
       { id: 'att-paverka-lokalt', fil: 'beslutsfattande-2-4-att-paverka-lokalt', nr: '2.4', standard: 'v2' }
     ] },
   { mapp: 'beslutsfattande/eu', kallor: 'kallor/beslutsfattande', del: 3, romersk: 'III',
-    delkapitelId: 'sam-beslutsfattande-eu', titel: 'EU', kapitel: 'Beslutsfattande',
+    delkapitelId: 'sam-beslutsfattande-eu', titel: 'EU', kapitel: 'Beslutsfattande', kapitelnamn: 'Stat, region, kommun och EU',
     elevbok: 'elevbok-beslutsfattande-v6.md', fragaPrefix: 'q_b3',
     djupdykningar: [
       { id: 'brexit', avsnitt: ['tveksam-medlem', 'kampanjen', 'splittrat', 'uttradet', 'parlamentet', 'foljderna'] },
@@ -384,7 +388,7 @@ function elevbokHtml(a, eb) {
   <div class="hero-inner">
     <nav class="brodsmulor" aria-label="Brödsmulor">
       <a href="../../index.html">Samhällskunskap</a><span class="skiljare" aria-hidden="true">›</span>
-      <a href="../index.html">${a.kapitel}</a><span class="skiljare" aria-hidden="true">›</span>
+      <a href="../index.html">${a.kapitelnamn}</a><span class="skiljare" aria-hidden="true">›</span>
       <a href="index.html"><span class="nr">${a.del}</span>. ${a.titel}</a><span class="skiljare" aria-hidden="true">›</span>
       <span class="aktuell" aria-current="page">Elevboken</span>
     </nav>

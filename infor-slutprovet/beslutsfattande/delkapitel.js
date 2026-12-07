@@ -9,7 +9,7 @@ Bok.delkapitel({
   smulor: [{ text: 'Samhällskunskap', href: '../../index.html' },
            { text: 'Inför slutprovet', href: '../index.html' }],
   nummer: 4,
-  titel: 'Beslutsfattande',
+  titel: 'Stat, region, kommun och EU',
   undertitel: 'Sveriges och EU:s styrelseskick',
   overrad: 'Samhällskunskap · Inför slutprovet',
   upphov: { namn: 'Joachim Björkman', ar: 2026 },
@@ -20,13 +20,13 @@ Bok.delkapitel({
   // (övningsboken, "Öva: …", där den finns). Korten är motorns kort för fristående böcker; titeln är kortets text.
   // Temats repetitionsbok. id är nyckeln för det eleven sparat – byt det aldrig. Adressen: index.html#repetition-beslutsfattande
   repetitionsbocker: [
-    { id: 'beslutsfattande', titel: 'Läsa: Beslutsfattande', fil: 'innehall/repetition.js' },
+    { id: 'beslutsfattande', titel: 'Läsa: Stat, region, kommun och EU', fil: 'innehall/repetition.js' },
     // Övningsboken och Nationella prov-boken (arbetsorderna 2026-11-26), som på tema I–III och V: de sex egna
     // NP-liknande uppgifterna (verktyg/md-till-uppgifter.js) och de tio NP-uppgifterna (verktyg/md-till-np.js). id:n är
     // nycklarna för det eleven sparat – byt dem aldrig. Adresserna: #repetition-ova-beslutsfattande och
     // #repetition-np-beslutsfattande
-    { id: 'ova-beslutsfattande', titel: 'Öva: Beslutsfattande', fil: 'innehall/ovningar.js' },
-    { id: 'np-beslutsfattande', titel: 'Nationella prov: Beslutsfattande', fil: 'innehall/nationella-prov.js' }
+    { id: 'ova-beslutsfattande', titel: 'Öva: Stat, region, kommun och EU', fil: 'innehall/ovningar.js' },
+    { id: 'np-beslutsfattande', titel: 'Nationella prov: Stat, region, kommun och EU', fil: 'innehall/nationella-prov.js' }
   ],
 
   hjalpmedel: {}

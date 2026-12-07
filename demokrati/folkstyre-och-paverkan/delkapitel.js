@@ -6,11 +6,11 @@ Bok.delkapitel({
   id: 'sam-demokrati-folkstyre-och-paverkan',    // nyckeln för det eleven sparat (sida, nivå) – byt det aldrig
   amne: 'Samhällskunskap',
   smulor: [{ text: 'Samhällskunskap', href: '../../index.html' },   // brödsmulorna länkar till startsidan
-           { text: 'Demokrati', href: '../index.html' }],           // och till kapitelindexet
+           { text: 'Styrelseskick: demokrati och diktatur', href: '../index.html' }],           // och till kapitelindexet
   nummer: 2,                                     // brödsmulan "2. Folkstyre och påverkan" och etiketten "Avsnitt II"
   titel: 'Folkstyre och påverkan',
   undertitel: 'demokratins idéer och framväxt, direkt och representativ demokrati, ideologier och påverkan',   // Joachim 2026-12-02
-  overrad: 'Samhällskunskap · Demokrati',        // över titeln på bokens första sida
+  overrad: 'Samhällskunskap · Styrelseskick: demokrati och diktatur',        // över titeln på bokens första sida
   upphov: { namn: 'Joachim Björkman', ar: 2026 },
 
   // Texterna A–D (Joachim 2026-12-02: motorns bokstäver; källornas 2.1–2.4), var och en en egen bok per nivå, i

@@ -7,11 +7,11 @@ Bok.delkapitel({
   id: 'sam-beslutsfattande-kommun-och-region',   // nyckeln för det eleven sparat (sida, nivå) – byt det aldrig
   amne: 'Samhällskunskap',
   smulor: [{ text: 'Samhällskunskap', href: '../../index.html' },   // brödsmulorna länkar till startsidan
-           { text: 'Beslutsfattande', href: '../index.html' }],     // och till kapitelindexet
+           { text: 'Stat, region, kommun och EU', href: '../index.html' }],     // och till kapitelindexet
   nummer: 2,                                     // brödsmulan "2. Kommun och region" och etiketten "Avsnitt II"
   titel: 'Kommun och region',
   undertitel: 'självstyre, kommunens pengar, hur kommunen styrs och att påverka lokalt',   // Joachim 2026-12-05
-  overrad: 'Samhällskunskap · Beslutsfattande',  // över titeln på bokens första sida
+  overrad: 'Samhällskunskap · Stat, region, kommun och EU',  // över titeln på bokens första sida
   upphov: { namn: 'Joachim Björkman', ar: 2026 },
 
   // Texterna A–D (arbetsordern 2026-12-05: motorns bokstäver; källornas 2.1–2.4), var och en en egen bok per nivå, i
