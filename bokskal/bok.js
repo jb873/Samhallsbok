@@ -1864,7 +1864,7 @@
     // Bara befintliga klasser: meningen som .intro, delarna i ett .vill-veta-mer-block med rubrikerna som dess h2.
     const inl = info.inledning;
     ui.inledning = inl && [
-      inl.mening && h('p', { class: 'intro', html: inline(inl.mening, false) }),
+      inl.mening && h('p', { class: 'intro', 'data-inledning': '', html: inline(inl.mening, false) }),   // (inte läslägets .intro)
       h('section', { class: 'vill-veta-mer' }, (inl.delar || []).map(d => [
         h('h2', null, d.rubrik),
         d.block.map(b => b.typ === 'lista'

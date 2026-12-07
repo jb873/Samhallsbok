@@ -2443,7 +2443,7 @@ const BOKHUBB = String.raw`async (helskarmLage, utanFonster) => {
   const hero = $('body > header.hero-banner > .hero-inner');
   prova('hubb (bara fristående böcker): hero-banner med brödsmulor och titel', hero && hero.querySelector('nav.brodsmulor > span.aktuell') && hero.querySelector('h1'),
     hero && [...hero.children].map(e => e.textContent.trim()).join(' | '));
-  prova('hubb (bara fristående böcker): inga texter, nivåer eller läsläge', !synlig('.underdel-knapp') && !synlig('.niva-valjare') && !synlig('section[data-flik="laes"] .intro'));
+  prova('hubb (bara fristående böcker): inga texter, nivåer eller läsläge', !synlig('.underdel-knapp') && !synlig('.niva-valjare') && !synlig('section[data-flik="laes"] .intro:not([data-inledning])'));   // (Samhälle 2026-12-07: temasidans inledningsmening är ingen läslägesrad)
   prova('hubb (bara fristående böcker): sidan är inte bredare än skärmen', document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollWidth + ' > ' + innerWidth);
   const kort = $$('.fordj-kort[data-oppna]');
   prova('hubb (bara fristående böcker): minst ett kort öppnar en bok', kort.length > 0, kort.map(b => b.textContent.trim()).join(' | '));
