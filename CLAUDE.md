@@ -249,6 +249,7 @@ Använd **flat naming** (samma som Geografi): `.elevbok-fraga-block`, `.begrepp-
 | `bokskal/` | bokmotorn; `README.md` är Fysiks handbok | Fysikbok 5a53cf6: `bokskal/`, `README.md` |
 | `mall/delkapitel/` | mallen för en bok-sida | Fysikbok `mall/delkapitel/`; `index.html` med titeln och `css/bok-samhalle.css` (som Geografis mall) |
 | `css/bok-samhalle.css` | samhällets färg ovanpå motorn | Geografis `css/bok-geografi.css` som mönster |
+| `verktyg/chrome-stad.js`, `verktyg/stadkoll.js` | startar och stänger headless Chrome åt grinden och svg-kollen (Browser.close, också vid avbrott); städsteget som visar vad som lever kvar och atomtabellens fyllnad | nytt (Joachim 2026-12-09) |
 | `verktyg/fargprov/` | färgprovet A/B/C (inte elevinnehåll; grinden letar inte i `verktyg/`) | nytt |
 | `mall/nav-skal/startsida.html` | nav-skal: bokens startsida (`.kapitel-kort`, tonat = `dimmad`) | Geografibok `index.html` |
 | `mall/nav-skal/kapitelindex.html` | nav-skal: kapitelindex | Geografibok `delkapitel/ekonomisk-geografi/index.html` |
@@ -294,6 +295,10 @@ Mallarna i `mall/nav-skal/` är referenser, inte sidor i boken: de pekar fortfar
 - Behåll print-CSS-mönstret från Geografi (`@media print`)
 - Kör bokmotorns grind (`node verktyg/bok-grind.js`) när en bok-sida finns
 - Skriv `STATUS.md` och `TODO.md` när relevant — det är arbetsverktyg
+- **Städsteg sist i varje order: inga kvarlämnade processer från Code (Joachim 2026-12-09).** Sist i varje order körs `node verktyg/stadkoll.js` och allt som Code har startat och som inte ska leva stängs (servrar, mätningar, headless Chrome). Det som ska leva vidare (till exempel vakenhållning på Joachims begäran) nämns i rapporten.
+  - Varje skript som startar en webbläsare eller tar skärmbilder startar och stänger Chrome via `verktyg/chrome-stad.js`: `Browser.close`, aldrig bara `kill`; en fast profilmapp per port; stängning också när skriptet avbryts eller får fel; en kvarlämnad Chrome från en tidigare körning stängs när nästa körning startar.
+  - Skälet: en dödad Chrome lämnar en atom kvar i Windows globala atomtabell, som bara töms vid omstart. När tabellen var full gick det inte att skriva till urklippet, och Print Screen slutade fungera (felsökt 2026-12-09).
+  - Urklippet rörs inte.
 
 ### Gör INTE
 - Uppfinn nya komponenter — om något saknas, **fråga ramverks-chatten** först

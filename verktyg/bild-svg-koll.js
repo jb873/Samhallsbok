@@ -10,19 +10,21 @@
 // fönstren – bildens bredd på skärmen (blocktypen bild: högst spalten och 45 % av sidhöjden) gånger den minsta
 // textstorleken i SVG:n (font-size, i enheter) ska vara minst 14 px. Skriver ut GRÖNT/RÖTT per bild och fönster.
 'use strict';
-const { spawn } = require('child_process'); const http = require('http'), os = require('os'), path = require('path'), fs = require('fs');
+const chromeStad = require('./chrome-stad'); const http = require('http'), os = require('os'), path = require('path'), fs = require('fs');
 const [sida, ...bilder] = process.argv.slice(2);
 if (!sida || !bilder.length) { console.error('användning: node verktyg/bild-svg-koll.js <avsnittssidan> <bild.svg> …'); process.exit(2); }
 const FONSTER = [[1366, 633], [1366, 768], [390, 664]], MINST = 14;
 
-const port = 9600 + Math.floor(Math.random() * 90), prof = fs.mkdtempSync(path.join(os.tmpdir(), 'svgkoll-'));
-const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--disable-gpu', '--no-first-run',
-  '--disable-component-update', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, 'about:blank']);
 const vanta = ms => new Promise(r => setTimeout(r, ms));
 const hamta = u => new Promise((ok, nej) => http.get(u, r => { let d = ''; r.on('data', x => d += x); r.on('end', () => ok(JSON.parse(d))); }).on('error', nej));
-const stad = kod => { try { ch.kill(); } catch {} setTimeout(() => { try { fs.rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(kod); }, 800); };
+// Chrome startas och stängs av chrome-stad.js (Browser.close, också vid avbrott; Joachim 2026-12-09)
+let stangChrome = async () => {};
+const stad = async kod => { await stangChrome(); process.exit(kod); };
 
 (async () => {
+  const c = await chromeStad.starta({ prefix: 'svgkoll-', portBas: 9600, portAntal: 90,
+    flaggor: ['--headless=new', '--disable-gpu', '--no-first-run', '--disable-component-update'] });
+  const port = c.port; stangChrome = c.stang;
   let l; for (let i = 0; i < 50; i++) { try { l = await hamta(`http://127.0.0.1:${port}/json`); break; } catch { await vanta(200); } }
   const ws = new WebSocket(l.find(x => x.type === 'page').webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
   let id = 0; const v = new Map(); const jsfel = [];
